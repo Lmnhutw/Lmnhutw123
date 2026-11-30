@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>.NET Backend Exam · Inventory Reservations</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7fb;--panel:#fff;--ink:#18233a;--muted:#43516b;--line:#d7ddec;--accent:#1548a8}
+@media(prefers-color-scheme:dark){:root{--bg:#141922;--panel:#202837;--ink:#edf2ff;--muted:#ccd6eb;--line:#475470;--accent:#a5c3ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:clamp(1rem,5vw,3rem)}header{border-bottom:1px solid var(--line);padding-bottom:1rem}
+.kicker{font-size:.85rem;letter-spacing:.14em;font-weight:750;color:var(--accent);text-transform:uppercase}
+h1{font-size:clamp(2rem,7vw,3.5rem);line-height:1.07;margin:.45em 0;letter-spacing:-.04em}h2{margin:2.2rem 0 .6rem;line-height:1.28}h3{margin:1.65rem 0 .5rem;line-height:1.3}
+nav{display:flex;flex-wrap:wrap;gap:1rem}a{color:var(--accent);text-underline-offset:.16em}
+pre,table{background:var(--panel);border:1px solid var(--line);border-radius:.6rem}pre{padding:1rem;overflow:auto}code{font-family:ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+table{width:100%;border-spacing:0}th,td{padding:.55rem .75rem;text-align:left}tbody tr>*{border-top:1px solid var(--line)}tbody th{font-weight:500}td:last-child,thead th:last-child{text-align:right}li+li{margin-top:.35rem}.note{color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body><main>
+<header><span class="kicker">Bài thực hành · .NET 8</span><h1>Inventory Reservations</h1><nav aria-label="Đi tới mục"><a href="#setup">Chạy local</a><a href="#exam">Đề bài và cách chấm</a></nav></header>
+<p><strong>Mức:</strong> Junior → Middle · <strong>Thời gian:</strong> 75 phút, bắt đầu sau khi chạy được smoke checks.</p>
+<p>Đây là API nội bộ của một kho giả lập. Khi giữ hàng, số lượng khả dụng giảm ngay. Nhân viên kho vừa báo sai tồn sau khi hủy, đồng thời cần lọc danh sách để xử lý các phiếu còn hiệu lực.</p>
+<h2 id="setup">Chạy local</h2>
+<p>Cần <strong>.NET 8 SDK</strong>; không cần DB, Docker, API key hay gói NuGet bên ngoài. Chạy ở thư mục gốc:</p>
+<pre><code>dotnet run --project src/Warehouse.Api --no-launch-profile -- --urls http://127.0.0.1:5080</code></pre>
+<p>Mở terminal thứ hai, cũng ở thư mục gốc:</p>
+<pre><code>dotnet run --project checks/Warehouse.Checks</code></pre>
+<p>Smoke checks chỉ kiểm tra API khởi động, tồn kho ban đầu, tạo phiếu và từ chối khi vượt tồn; <strong>không</strong> kiểm tra yêu cầu mới. Chạy trên API vừa khởi động. Dữ liệu ở RAM: restart API để reset. Mỗi lần reset có <code>SKU-101: 10</code>, <code>SKU-202: 4</code> và chưa có phiếu.</p>
+<p>Ví dụ chạy thủ công trong PowerShell:</p>
+<pre><code>$base = &quot;http://127.0.0.1:5080&quot;
+Invoke-RestMethod &quot;$base/api/stock/SKU-101&quot;
+Invoke-RestMethod &quot;$base/api/reservations&quot; -Method Post -ContentType &quot;application/json&quot; -Body '{&quot;sku&quot;:&quot;SKU-101&quot;,&quot;quantity&quot;:3}'
+Invoke-RestMethod &quot;$base/api/reservations?page=1&amp;pageSize=10&quot;</code></pre>
+<h2 id="exam">Đề bài</h2>
+<h3>1. Đọc code và tái hiện (15 phút)</h3>
+<p>Bắt đầu từ <code>Program.cs</code>. Trong <code>SUBMISSION.md</code>, mô tả luồng tạo và hủy phiếu từ HTTP đến nơi ghi dữ liệu. Tái hiện lỗi này trên bản gốc và ghi <strong>request, kết quả thực tế, kết quả mong đợi và nguyên nhân</strong>: kho có 10, giữ 3 thì còn 7, nhưng sau khi hủy thành công vẫn còn 7 thay vì về 10.</p>
+<h3>2. Sửa lỗi hủy phiếu (25 phút)</h3>
+<ul><li>Hủy phiếu đang <code>active</code>: trả <strong>200</strong> với trạng thái <code>cancelled</code>, hoàn đúng số lượng về đúng SKU.</li><li>Gọi hủy lại cùng ID: giữ <strong>200</strong>, không hoàn thêm. Hai request hủy đồng thời cũng không được hoàn hai lần.</li><li>ID không tồn tại: <strong>404</strong>, không ảnh hưởng tồn kho. Giữ nguyên hợp đồng tạo phiếu và shape phản hồi hiện có.</li></ul>
+<h3>3. Thêm bộ lọc cho danh sách (25 phút)</h3>
+<p><code>GET /api/reservations?page=1&amp;pageSize=10&amp;status=active</code></p>
+<ul><li><code>status</code> là tùy chọn. Bỏ tham số thì giữ behavior cũ. Chỉ chấp nhận <code>active</code> hoặc <code>cancelled</code>, không phân biệt hoa thường. Giá trị rỗng hoặc không hợp lệ trả <strong>400</strong>.</li><li>Lọc trước khi phân trang. <code>total</code> là số phiếu sau khi lọc, không phải số phiếu của trang hiện tại. Giữ thứ tự ID mới nhất trước; trang ngoài phạm vi trả danh sách rỗng và vẫn giữ <code>total</code>.</li><li>Giữ shape <code>{ items, total, page, pageSize }</code> và validation cũ: <code>page ≥ 1</code>, <code>1 ≤ pageSize ≤ 50</code>.</li></ul>
+<h3>4. Kiểm thử và bàn giao (10 phút)</h3>
+<p>Nộp các check tự động có thể chạy lại: hủy thường, hủy lặp, lọc với dữ liệu nhiều trạng thái và có phân trang, status không hợp lệ. Có thể mở rộng console checks có sẵn hoặc dùng framework khác nếu kèm lệnh chạy. Điểm cộng trong mục kiểm thử nếu có kiểm tra đồng thời đáng tin cậy.</p>
+<p>Tạo nhánh làm bài (ví dụ <code>submission/nhut</code>), commit rồi gửi link nhánh hoặc commit trong chat, <strong>không cần mở PR</strong>. Trong <code>SUBMISSION.md</code>, ghi lệnh chạy test, điều chưa kiểm tra, và 2–4 câu về cách giữ tính nhất quán nếu sau này chạy nhiều instance với SQL Server. Không cần triển khai DB.</p>
+<p><strong>Cách làm mình đề xuất:</strong> dùng IDE, debugger và tài liệu; không nhờ AI giải nếu muốn đo năng lực tự làm. Nếu dùng AI, ghi rõ phần được hỗ trợ và phần anh đã tự kiểm chứng.</p>
+<table><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Điểm</th></tr></thead><tbody><tr><th scope="row">Đọc luồng và chứng minh nguyên nhân lỗi</th><td>20</td></tr><tr><th scope="row">Hủy đúng, không hoàn trùng, giữ hợp đồng API</th><td>30</td></tr><tr><th scope="row">Lọc, phân trang, validation và tương thích ngược</th><td>25</td></tr><tr><th scope="row">Kiểm thử có giá trị và chạy lại được</th><td>20</td></tr><tr><th scope="row">Bàn giao và lý giải khi mở rộng</th><td>5</td></tr></tbody></table>
+<footer><p class="note">Trang này chỉ hiển thị đề. API và bài làm chạy trong bản clone của anh trên máy local.</p></footer>
+</main></body></html>
