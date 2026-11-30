@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>.NET Backend Quiz · 12 tình huống</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7fb;--panel:#fff;--ink:#18233a;--muted:#43516b;--line:#d7ddec;--accent:#1548a8}
+@media(prefers-color-scheme:dark){:root{--bg:#141922;--panel:#202837;--ink:#edf2ff;--muted:#ccd6eb;--line:#475470;--accent:#a5c3ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:clamp(1rem,5vw,3rem)}header{border-bottom:1px solid var(--line);padding-bottom:1rem}
+.kicker{font-size:.85rem;letter-spacing:.14em;font-weight:750;color:var(--accent);text-transform:uppercase}
+h1{font-size:clamp(2rem,7vw,3.5rem);line-height:1.07;margin:.45em 0;letter-spacing:-.04em}h2{margin:2.2rem 0 .6rem;line-height:1.28}h3{margin:1.65rem 0 .5rem;line-height:1.3}
+nav{display:flex;flex-wrap:wrap;gap:1rem}a{color:var(--accent);text-underline-offset:.16em}
+pre,table{background:var(--panel);border:1px solid var(--line);border-radius:.6rem}pre{padding:1rem;overflow:auto}code{font-family:ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+table{width:100%;border-spacing:0}th,td{padding:.55rem .75rem;text-align:left}tbody tr>*{border-top:1px solid var(--line)}tbody th{font-weight:500}td:last-child,thead th:last-child{text-align:right}li+li{margin-top:.35rem}.note{color:var(--muted);font-size:.9rem}
+
+button{font:inherit;padding:.54rem .9rem;border-radius:.45rem;border:1px solid var(--accent);background:var(--accent);color:var(--panel);font-weight:680;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--panel);color:var(--accent)}
+header p{margin:.55rem 0}.progress-wrap{margin-top:1rem}progress{width:100%;accent-color:var(--accent);display:block;margin:.35rem 0}
+fieldset{padding:1rem;margin:1.15rem 0;border:1px solid var(--line);border-radius:.7rem;background:var(--panel);min-width:0}
+legend{max-width:100%;font-weight:750;padding:0 .35rem;line-height:1.3}.group{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);margin-bottom:.3rem}
+.option{display:grid;grid-template-columns:auto auto 1fr;align-items:start;gap:.6rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.4rem;margin-top:.55rem;cursor:pointer}
+.option:has(input:checked){border-color:var(--accent);outline:1px solid var(--accent)}
+.option input{accent-color:var(--accent);margin:.36rem 0 0}textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:.45rem;padding:.75rem;color:var(--ink);background:var(--panel)}
+.actions{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}.sr-note{min-height:1.5em;margin:.4rem 0}
+</style>
+<script defer src="./quiz.js"></script>
+</head>
+<body><main>
+<header>
+<div class="kicker">.NET Backend · Junior → Middle</div>
+<h1>Trắc nghiệm thực hành</h1>
+<p><strong>12 câu · 30 phút gợi ý · Mỗi câu một lựa chọn tốt nhất.</strong></p>
+<p>Đọc code, log hoặc tình huống. Làm trực tiếp trên web, không cần cài .NET. Trang tự lưu lựa chọn trên trình duyệt này và không tự nộp bài.</p>
+<nav aria-label="Đi tới mục"><a href="#questions">Bắt đầu</a><a href="../">Bài thực hành code</a></nav>
+</header>
+<div class="progress-wrap"><label id="progress-label" for="progress">0/12 câu đã trả lời</label><progress id="progress" value="0" max="12"></progress></div>
+<noscript><p>Bật JavaScript để làm và lưu bài trên trình duyệt.</p></noscript>
+<form id="quiz">
+<section id="questions" aria-label="Câu hỏi"></section>
+<div class="actions"><button type="submit">Tạo phiếu trả lời</button><button class="secondary" id="reset" type="button">Làm lại</button></div>
+<p class="sr-note" id="notice" role="status" aria-live="polite"></p>
+</form>
+<section id="result" hidden aria-label="Phiếu trả lời">
+<h2>Phiếu trả lời</h2>
+<p>Copy phiếu và dán vào chat để mình chấm. Nếu muốn đánh giá cách suy luận, ghi thêm lý do ngắn ở 1–2 câu anh phân vân.</p>
+<textarea id="answer-sheet" aria-label="Nội dung phiếu trả lời" rows="6" readonly></textarea>
+<button id="copy" type="button">Sao chép</button>
+<p class="sr-note" id="copy-state" role="status" aria-live="polite"></p>
+</section>
+</main></body></html>
