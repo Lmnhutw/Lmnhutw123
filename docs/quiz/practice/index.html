@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Luyện phỏng vấn .NET</title>
+<style>
+:root{color-scheme:light dark;--page:#f6f7fb;--ink:#18233a;--accent:#1548a8;--line:#ccd5e7}
+@media(prefers-color-scheme:dark){:root{--page:#141922;--ink:#edf2ff;--accent:#a5c3ff;--line:#475470}}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);margin:0;font:1rem/1.6 system-ui,sans-serif}
+main{max-width:48rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+h1,h2,h3{line-height:1.2}
+h1{font-size:clamp(2rem,7vw,3.25rem);margin:.5em 0}
+a{color:var(--accent);text-underline-offset:.2em}
+form,article,section[aria-labelledby="export-heading"]{border-top:1px solid var(--line);padding-top:1rem;margin-top:1.5rem}
+label{display:block;font-weight:650;margin:.75rem 0 .25rem}
+button,select,textarea{font:inherit;border:1px solid var(--line);border-radius:.35rem;padding:.5rem .7rem}
+select,textarea{max-width:100%}
+textarea{display:block;width:100%;resize:vertical}
+button{margin-top:.65rem;cursor:pointer;background:var(--accent);color:var(--page);font-weight:650}
+button:disabled{opacity:.6;cursor:default}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap}
+.reference{border-inline-start:3px solid var(--accent);padding-inline-start:1rem;margin-top:1rem}
+summary{cursor:pointer;color:var(--accent);font-weight:650}
+[role="status"]{min-height:1.6em}
+</style>
+<script defer src="./dotnet.js"></script>
+<script defer src="./practice.js"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Điều hướng"><a href="../">Về bài trắc nghiệm 12 câu</a></nav>
+  <header>
+    <h1>Luyện phỏng vấn .NET</h1>
+    <p>15 câu cho Junior đến Middle. Viết câu trả lời trước khi mở phần review.</p>
+  </header>
+  <noscript><p>Bật JavaScript để làm và lưu bài trên trình duyệt.</p></noscript>
+  <label for="kind">Dạng luyện</label>
+  <select id="kind">
+    <option value="advanced">Advanced</option>
+    <option value="case">Case thực tế</option>
+    <option value="oop">C# / OOP</option>
+  </select>
+  <label for="question">Câu luyện</label>
+  <select id="question"></select>
+  <p id="save-status" role="status"></p>
+  <article id="exercise" aria-labelledby="exercise-title"></article>
+  <section aria-labelledby="export-heading">
+    <h2 id="export-heading">Kết quả luyện tập</h2>
+    <p>Phiếu gồm các câu đã mở phần review và câu trả lời của bạn. Bạn có thể dán vào AI cá nhân để xin nhận xét và lên lịch học.</p>
+    <label for="practice-sheet">Nội dung sao chép</label>
+    <textarea id="practice-sheet" rows="7" readonly></textarea>
+    <button id="copy-practice" type="button" disabled>Sao chép kết quả luyện tập</button>
+    <p id="copy-status" role="status"></p>
+  </section>
+</main>
+</body>
+</html>
