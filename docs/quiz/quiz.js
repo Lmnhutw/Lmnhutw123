@@ -19,7 +19,7 @@ const bank = [
     "id": 2,
     "group": "Debug",
     "title": "Thay đổi điều kiện sau khi tạo truy vấn LINQ",
-    "prompt": "Đoạn code in ra gì? items là mảng trong bộ nhớ và không thay đổi trong lúc chạy.",
+    "prompt": "Chương trình in ra gì? Các phần tử trong mảng items giữ nguyên trong suốt đoạn mã.",
     "code": "int min = 20;\nvar items = new[] { 10, 20, 30 };\nvar query = items.Where(x => x >= min);\nmin = 30;\nConsole.WriteLine(string.Join(\",\", query));",
     "options": [
       "20,30",
@@ -33,8 +33,8 @@ const bank = [
   {
     "id": 3,
     "group": "Debug",
-    "title": "Khối catch có bắt được lỗi trong Task trả về?",
-    "prompt": "FooAsync() trả về một Task đã thất bại với HttpRequestException. Bản thân lời gọi FooAsync() trả về bình thường.\n\nKhi bên gọi chạy await LoadAsync(), lỗi sẽ được xử lý ở đâu?",
+    "title": "Khối catch có bắt được lỗi từ Task không?",
+    "prompt": "Khi gọi FooAsync(), hàm trả về một Task ngay và không ném lỗi tại chỗ. Task đó đã thất bại với HttpRequestException.\n\nKhi đoạn mã bên ngoài chạy await LoadAsync(), khối catch trong LoadAsync() có bắt được lỗi không? Đoạn mã bên ngoài nhận được kết quả hay ngoại lệ?",
     "code": "Task<string> LoadAsync()\n{\n    try { return FooAsync(); }\n    catch (HttpRequestException)\n    {\n        return Task.FromResult(\"fallback\");\n    }\n}",
     "options": [
       "Caller nhận HttpRequestException; catch trong LoadAsync không chạy.",
@@ -49,7 +49,7 @@ const bank = [
     "id": 4,
     "group": "Debug",
     "title": "Thứ tự phân trang khi đơn hàng trùng thời điểm",
-    "prompt": "Hai đơn có thể trùng CreatedAt. Dữ liệu không đổi giữa các request, nhưng các đơn trùng thời gian xuất hiện không nhất quán giữa các trang. Cách sửa nhỏ nhất để vẫn ưu tiên thời gian mới nhất là gì?",
+    "prompt": "Hai đơn có thể có cùng CreatedAt. Dữ liệu giữ nguyên giữa các lần lấy trang, nhưng thứ tự giữa các đơn trùng CreatedAt có thể thay đổi. Cách sửa nhỏ nhất để giữ thứ tự ổn định mà vẫn ưu tiên đơn mới nhất là gì?",
     "code": "return await db.Orders\n    .OrderByDescending(o => o.CreatedAt)\n    .Skip(offset)\n    .Take(pageSize)\n    .ToListAsync(ct);",
     "options": [
       "Thêm AsNoTracking() trước Skip.",
@@ -63,8 +63,8 @@ const bank = [
   {
     "id": 5,
     "group": "Investigate",
-    "title": "Điều tra API chậm sau khi deploy",
-    "prompt": "Sau khi triển khai, thời gian phản hồi ở phân vị 95 (p95) tăng và tỷ lệ đọc được từ bộ nhớ đệm giảm. Lượng yêu cầu gần như không đổi.\n\nCần so những số liệu nào để phân biệt hai khả năng: ứng dụng phải gọi DB nhiều hơn vì không tìm thấy dữ liệu trong bộ nhớ đệm, hoặc mỗi truy vấn DB mất nhiều thời gian hơn?",
+    "title": "Điều tra API chậm sau khi triển khai",
+    "prompt": "Sau khi triển khai, thời gian phản hồi ở phân vị 95 (p95) tăng, còn tỷ lệ tìm thấy dữ liệu trong cache giảm. Lượng request gần như không đổi.\n\nCần so sánh số liệu nào để biết ứng dụng phải truy vấn DB nhiều hơn vì cache thiếu dữ liệu hay từng truy vấn mất nhiều thời gian hơn?",
     "code": "GET /api/products\np95:           140 ms → 1.6 s\nSQL CPU:          36% → 80%\nCache hit rate:   92% → 35%\nTraffic:          gần như không đổi",
     "options": [
       "Tăng timeout SQL ngay để xác nhận timeout là nguyên nhân.",
@@ -78,8 +78,8 @@ const bank = [
   {
     "id": 6,
     "group": "Investigate",
-    "title": "Hai request cùng trừ tồn kho",
-    "prompt": "Hai yêu cầu cùng mua một đơn vị hàng. Cả hai lệnh UPDATE báo thành công, nhưng tồn kho chỉ giảm một đơn vị.\n\nDấu vết nào xác nhận cả hai yêu cầu đã tính tồn mới từ cùng một giá trị cũ?",
+    "title": "Hai request cùng cập nhật số lượng trong kho",
+    "prompt": "Hai request cùng mua một đơn vị của cùng một mặt hàng. Cả hai lệnh UPDATE báo thành công, nhưng số lượng còn trong kho chỉ giảm một đơn vị.\n\nDấu vết nào cho thấy hai request đã dùng cùng một số lượng ban đầu để tính số lượng còn lại?",
     "options": [
       "Log cho thấy hai request cùng chạy trên một instance.",
       "Cả hai SQL command mất khoảng 10 ms.",
@@ -92,8 +92,8 @@ const bank = [
   {
     "id": 7,
     "group": "Investigate",
-    "title": "Hai query chạy trên cùng DbContext",
-    "prompt": "Hai phương thức bên dưới dùng chung một DbContext. Đôi lúc API báo lỗi vì một thao tác mới bắt đầu khi thao tác trước chưa kết thúc.\n\nThử nghiệm nào kiểm tra trực tiếp việc hai truy vấn chạy chồng nhau?",
+    "title": "Hai truy vấn dùng chung một DbContext",
+    "prompt": "Hai phương thức bên dưới dùng chung một DbContext. Đôi lúc API báo lỗi vì một thao tác mới bắt đầu khi thao tác trước chưa kết thúc.\n\nNên thử thế nào để biết lỗi có phải do hai truy vấn chạy cùng lúc hay không?",
     "code": "var orders = repo.GetOrdersAsync(ct);\nvar refunds = repo.GetRefundsAsync(ct);\nawait Task.WhenAll(orders, refunds);",
     "options": [
       "Chạy hai query tuần tự bằng await và kiểm tra lỗi có còn xuất hiện với cùng bộ dữ liệu/tải không.",
@@ -124,7 +124,7 @@ const bank = [
     "id": 9,
     "group": "Design",
     "title": "Ứng dụng dừng giữa lúc lưu đơn và gửi event",
-    "prompt": "API lưu đơn vào DB rồi gửi event OrderCreated. Ứng dụng có thể dừng giữa hai bước. Khi gửi lại, phía nhận cũng có thể nhận cùng một event nhiều lần.\n\nChọn thiết kế vừa không bỏ sót event, vừa tránh xử lý event trùng.",
+    "prompt": "API lưu đơn vào DB rồi gửi sự kiện OrderCreated. Ứng dụng có thể dừng giữa hai bước. Nếu gửi lại, hệ thống nhận có thể nhận cùng một sự kiện nhiều lần.\n\nThiết kế nào giúp tránh bỏ sót sự kiện và tránh xử lý lặp?",
     "code": "await db.SaveChangesAsync(ct);\nawait bus.PublishAsync(new OrderCreated(order.Id), ct);",
     "options": [
       "Retry PublishAsync ba lần trong cùng request.",
@@ -139,7 +139,7 @@ const bank = [
     "id": 10,
     "group": "Design",
     "title": "Client gửi lại yêu cầu thanh toán",
-    "prompt": "Client có thể gửi lại cùng lệnh khi không nhận được phản hồi. API có nhiều instance và cổng thanh toán hỗ trợ Idempotency-Key để nhận ra yêu cầu lặp. Làm sao tránh tính tiền hai lần?",
+    "prompt": "Nếu chưa nhận được phản hồi, client có thể gửi lại request cho cùng một giao dịch thanh toán. API chạy nhiều instance và cổng thanh toán hỗ trợ Idempotency-Key để nhận ra request lặp. Làm sao để khách chỉ bị tính tiền một lần?",
     "code": "POST /api/payments\nIdempotency-Key: checkout-42\n{ \"orderId\": 42, \"amount\": 150000 }",
     "options": [
       "Lưu key duy nhất theo khách hàng, kèm thông tin để nhận ra nội dung khác. Khi thử lại, dùng cùng key với cổng thanh toán và đối chiếu trạng thái hoặc kết quả đã lưu.",
@@ -154,7 +154,7 @@ const bank = [
     "id": 11,
     "group": "Design",
     "title": "Đổi tên cột khi API cũ và mới cùng chạy",
-    "prompt": "Trong lúc triển khai cuốn chiếu, bản API cũ vẫn đọc và ghi CustomerNote. Bản mới cần chuyển sang DeliveryNote. Cả hai dùng chung DB.\n\nNên triển khai thay đổi theo trình tự nào để giữ dữ liệu nhất quán trong giai đoạn chạy song song?",
+    "prompt": "Khi triển khai lần lượt từng instance, bản API cũ vẫn đọc và ghi CustomerNote, còn bản mới cần chuyển sang DeliveryNote. Cả hai dùng chung DB.\n\nNên đổi cột theo trình tự nào để dữ liệu vẫn nhất quán trong lúc hai phiên bản cùng hoạt động?",
     "code": "-- Trạng thái cũ\nOrders.CustomerNote\n\n-- Đích muốn chuyển sang\nOrders.DeliveryNote",
     "options": [
       "Đổi tên cột trong migration trước rồi deploy tất cả instance.",
@@ -243,7 +243,7 @@ const bank = [
     "id": 17,
     "group": "SQL/EF Core",
     "title": "Đếm số đơn của từng khách hàng",
-    "prompt": "Query phải trả một dòng cho mỗi khách hàng. Ai chưa có đơn vẫn xuất hiện, với số đơn bằng 0. o.OrderId là khóa chính của đơn hàng.\n\nThay /* count */ trong SELECT bằng biểu thức nào?",
+    "prompt": "Kết quả phải có một dòng cho mỗi khách hàng. Với khách chưa đặt đơn, số đơn phải bằng 0. o.OrderId là khóa chính của đơn hàng.\n\nThay /* count */ trong SELECT bằng biểu thức nào?",
     "code": "SELECT c.Id, /* count */\nFROM Customers c\nLEFT JOIN Orders o ON o.CustomerId = c.Id\nGROUP BY c.Id;",
     "options": [
       "COUNT(*)",
@@ -258,7 +258,7 @@ const bank = [
     "id": 18,
     "group": "SQL/EF Core",
     "title": "Lấy 20 sản phẩm với đúng hai cột cần dùng",
-    "prompt": "API chỉ cần Id và Name của tối đa 20 sản phẩm, theo một thứ tự ổn định. Code hiện tại tải toàn bộ sản phẩm rồi mới xử lý.\n\nChọn hai thay đổi để DB chỉ trả đúng các cột và số dòng cần thiết.",
+    "prompt": "API cần lấy tối đa 20 sản phẩm theo thứ tự ổn định và chỉ cần Id với Name. Đoạn mã hiện tại tải tất cả sản phẩm rồi mới xử lý.\n\nChọn hai thay đổi trong truy vấn EF Core để DB thực hiện việc chọn cột, sắp xếp và giới hạn số dòng.",
     "code": "var products = await db.Products.ToListAsync(ct);\nreturn products.Select(p => new { p.Id, p.Name }).Take(20);",
     "options": [
       "Đưa Select chỉ lấy Id và Name lên trước ToListAsync.",
@@ -274,7 +274,7 @@ const bank = [
     "id": 19,
     "group": "SQL/EF Core",
     "title": "Lọc một ngày UTC trên cột có index",
-    "prompt": "Cần lọc đúng một ngày UTC và dùng điều kiện theo khoảng trực tiếp trên cột CreatedAtUtc có index, không gọi hàm trên cột. Chọn câu SQL đáp ứng cả hai.",
+    "prompt": "Cần lấy đúng một ngày UTC. Cột CreatedAtUtc có index và điều kiện lọc phải so sánh trực tiếp trên cột này, không gọi hàm trên cột. Điều kiện SQL nào đáp ứng yêu cầu?",
     "code": "-- Cột CreatedAtUtc là datetime2.\n-- @startUtc   = 2026-11-30 00:00 UTC\n-- @nextDayUtc = 2026-12-01 00:00 UTC",
     "options": [
       "WHERE FORMAT(CreatedAtUtc, 'yyyy-MM-dd') = '2026-11-30'",
@@ -289,7 +289,7 @@ const bank = [
     "id": 20,
     "group": "SQL/EF Core",
     "title": "Hai request cùng sửa một phiên bản đơn hàng",
-    "prompt": "Hai yêu cầu đọc cùng một đơn hàng và cùng nhận một RowVersion. Yêu cầu đầu cập nhật thành công, làm DB đổi RowVersion.\n\nYêu cầu thứ hai sửa đơn hàng và gọi SaveChangesAsync() với RowVersion đã đọc trước đó. EF Core phản hồi thế nào?",
+    "prompt": "Hai request đọc cùng một đơn hàng và thấy cùng giá trị RowVersion. Request đầu lưu thành công, nên RowVersion trong DB đã đổi.\n\nKhi request thứ hai sửa đơn và gọi SaveChangesAsync() với RowVersion đã đọc trước đó, EF Core làm gì?",
     "code": "modelBuilder.Entity<Order>()\n    .Property(o => o.RowVersion)\n    .IsRowVersion();\nawait db.SaveChangesAsync(ct);",
     "options": [
       "EF tự merge mọi thuộc tính.",
@@ -322,7 +322,7 @@ const bank = [
     "id": 22,
     "group": "Testing",
     "title": "Kiểm thử đúng thời điểm hết hạn",
-    "prompt": "Hàm bên dưới coi dữ liệu là hết hạn khi giờ hiện tại bằng hoặc muộn hơn expiresAtUtc. Cần kiểm đúng trường hợp hai mốc bằng nhau, bất kể test chạy lúc mấy giờ.\n\nNên sửa code hiện tại thế nào để test tự đặt được giờ?",
+    "prompt": "Hàm coi dữ liệu là hết hạn khi giờ hiện tại bằng hoặc muộn hơn expiresAtUtc. Bài test cần kiểm đúng trường hợp giờ hiện tại bằng expiresAtUtc, bất kể test chạy lúc nào.\n\nNên sửa hàm thế nào để bài test tự đặt được giờ hiện tại?",
     "code": "bool IsExpired(DateTime expiresAtUtc)\n    => DateTime.UtcNow >= expiresAtUtc;",
     "options": [
       "Đọc thời điểm qua TimeProvider và truyền đồng hồ cố định trong test.",
@@ -338,7 +338,7 @@ const bank = [
     "id": 23,
     "group": "Testing",
     "title": "Kiểm thử collation và transaction trên SQL Server",
-    "prompt": "Cần kiểm SQL Server so sánh chuỗi theo đúng collation (quy tắc so sánh chuỗi) và chạy transaction thật. Môi trường test nào sát nhất?",
+    "prompt": "Bài test cần kiểm cách SQL Server so sánh chuỗi theo collation đã cấu hình và chạy transaction thật. Nên chọn môi trường kiểm thử nào?",
     "code": "await using var tx = await db.Database.BeginTransactionAsync(ct);\nvar x = await db.Products.SingleAsync(p => p.Code == code, ct);",
     "options": [
       "Mock IQueryable bằng một List rồi chạy LINQ.",
@@ -369,8 +369,8 @@ bank.push(...[
   {
     "id": 25,
     "group": "Debug",
-    "title": "Thứ tự gọi API trong vòng lặp async",
-    "prompt": "Giả sử có ba ID và mỗi lượt đọc đều thành công. Lời gọi ReadAsync cho ID thứ hai bắt đầu khi nào so với lượt đầu?",
+    "title": "Thời điểm bắt đầu đọc ID tiếp theo",
+    "prompt": "Giả sử có ba ID và mỗi lần đọc đều thành công. Vòng lặp gọi ReadAsync cho ID thứ hai vào lúc nào so với lúc đọc xong ID đầu tiên?",
     "code": "foreach (var id in ids)\n    results.Add(await api.ReadAsync(id, ct));",
     "options": [
       "Mỗi await hoàn tất trước khi vòng lặp gọi lần đọc tiếp theo.",
@@ -385,7 +385,7 @@ bank.push(...[
     "id": 26,
     "group": "Debug",
     "title": "Dùng lại cùng một danh sách trong hai bản ghi",
-    "prompt": "Tạo hai phiếu có chung một List<string> làm danh sách ghi chú. Sau đó thêm một ghi chú qua phiếu thứ nhất. Phiếu thứ hai sẽ thấy gì?",
+    "prompt": "Hai phiếu dùng chung một danh sách ghi chú kiểu List<string>. Bạn thêm một ghi chú vào danh sách qua phiếu thứ nhất. Khi đọc danh sách từ phiếu thứ hai, bạn sẽ thấy gì?",
     "options": [
       "Danh sách vẫn rỗng vì hai phiếu là hai object khác nhau.",
       "Cũng thấy ghi chú mới vì cả hai cùng tham chiếu một danh sách.",
@@ -399,7 +399,7 @@ bank.push(...[
     "id": 27,
     "group": "Debug",
     "title": "Cộng tiền trước hay làm tròn từng dòng trước?",
-    "prompt": "Hóa đơn có hai dòng, mỗi dòng là 1.005. Quy tắc tính tiền: cộng cả hai dòng trước, rồi làm tròn tổng đến 2 chữ số sau dấu thập phân. Nếu nằm đúng giữa hai mức làm tròn, dùng AwayFromZero, tức chọn mức xa số 0 hơn.\n\nSo sánh hai kết quả: đoạn code hiện tại trả về bao nhiêu, và tính theo quy tắc trên thì ra bao nhiêu?",
+    "prompt": "Hóa đơn có hai dòng, mỗi dòng có số tiền 1.005 như trong đoạn C# bên dưới. Quy tắc là cộng cả hai dòng trước, rồi làm tròn tổng đến hai chữ số sau dấu thập phân. Nếu giá trị nằm đúng giữa hai mức, dùng AwayFromZero, tức chọn mức xa số 0 hơn.\n\nĐoạn mã hiện tại cho tổng bao nhiêu? Nếu tính theo quy tắc trên thì tổng là bao nhiêu?",
     "code": "decimal[] lines = [1.005m, 1.005m];\nvar total = lines.Sum(x => Math.Round(x, 2, MidpointRounding.AwayFromZero));",
     "options": [
       "Hậu tố m biến số thành float.",
@@ -460,7 +460,7 @@ bank.push(...[
     "id": 31,
     "group": "Debug",
     "title": "Đếm rồi duyệt lại kết quả LINQ",
-    "prompt": "source là một iterator trong bộ nhớ. Nó tăng bộ đếm mỗi khi code bắt đầu duyệt từ đầu.\n\nĐoạn code dưới đây dùng cùng biến active để đếm rồi in kết quả. Vì sao bộ đếm của source tăng hai lần?",
+    "prompt": "source là một iterator trong bộ nhớ. Mỗi khi chương trình bắt đầu duyệt source từ đầu, bộ đếm tăng một lần.\n\nĐoạn mã dùng cùng biến active để đếm rồi in kết quả. Vì sao bộ đếm tăng hai lần?",
     "code": "var active = source.Where(x => x.Enabled);\nConsole.WriteLine(active.Count());\nforeach (var x in active) Console.WriteLine(x.Id);",
     "options": [
       "Where duyệt ngay khi khai báo.",
@@ -491,7 +491,7 @@ bank.push(...[
     "id": 33,
     "group": "Investigate",
     "title": "Một API kho hàng phát sinh 41 query",
-    "prompt": "Một request lấy 40 kho. Trace cho thấy 1 query lấy danh sách kho, rồi thêm 40 query lấy hàng riêng cho từng kho.\n\nNên xem đoạn nào trong code và đo lại gì sau khi thử sửa?",
+    "prompt": "Một request lấy danh sách 40 kho. Trace cho thấy ứng dụng chạy một truy vấn để lấy danh sách kho, rồi chạy thêm một truy vấn cho mỗi kho để lấy các mặt hàng.\n\nBạn sẽ xem đoạn mã nào và đo lại gì sau khi thử sửa?",
     "code": "SELECT ... FROM Warehouses;\nSELECT ... FROM Items WHERE WarehouseId = @id; -- x40",
     "options": [
       "Tìm chỗ tải hàng theo từng kho. Thử lấy theo lô hoặc bằng một query, rồi đếm lại số lệnh SQL.",
@@ -506,7 +506,7 @@ bank.push(...[
     "id": 34,
     "group": "Investigate",
     "title": "Tìm bước làm chậm API báo cáo",
-    "prompt": "Endpoint chậm hơn nhưng chưa rõ thời gian nằm ở query DB, gọi dịch vụ HTTP bên ngoài hay chuyển kết quả sang JSON. Nên đo gì trước?",
+    "prompt": "Endpoint chậm hơn, nhưng chưa rõ thời gian chủ yếu nằm ở bước truy vấn DB, chờ dịch vụ HTTP bên ngoài hay chuyển kết quả sang JSON. Nên đo gì trước?",
     "code": "GET /api/report: p95 2.4 s\nSQL CPU và HTTP upstream chưa có dữ liệu theo request",
     "options": [
       "Chỉ log đường dẫn và status một lần lúc startup.",
@@ -521,7 +521,7 @@ bank.push(...[
     "id": 35,
     "group": "Investigate",
     "title": "Tìm nguyên nhân cấu hình bị ghi đè",
-    "prompt": "Tệp cấu hình đặt BatchSize bằng 100 nhưng log lúc ứng dụng khởi động cho thấy giá trị 20. Biến môi trường và tham số dòng lệnh đều có thể ghi đè tệp. Nên kiểm tra gì trước?",
+    "prompt": "Tệp cấu hình đặt BatchSize là 100, nhưng log lúc khởi động cho thấy ứng dụng dùng giá trị 20. Giá trị từ biến môi trường hoặc tham số dòng lệnh có thể được ưu tiên hơn giá trị trong tệp. Bạn sẽ kiểm tra gì trước?",
     "options": [
       "Số bản ghi của lô hàng gần nhất.",
       "Thời gian đọc tệp cấu hình.",
@@ -535,7 +535,7 @@ bank.push(...[
     "id": 36,
     "group": "Investigate",
     "title": "Điều tra menu hiển thị khác nhau giữa hai tổ chức",
-    "prompt": "Hai tổ chức dùng cùng phiên bản ứng dụng và cùng loại trình duyệt. Thành viên ở một tổ chức thấy menu khác với cấu hình mong đợi. Nên so sánh gì trước?",
+    "prompt": "Hai tổ chức dùng cùng phiên bản ứng dụng và cùng loại trình duyệt. Thành viên ở một tổ chức thấy menu khác với cấu hình họ mong đợi. Dựa vào thông tin về hai tài khoản bên dưới, bạn sẽ so sánh gì trước?",
     "code": "A: feature=on, userType=Guest\nB: feature=on, userType=Member",
     "options": [
       "Chạy benchmark đa luồng CPU.",
@@ -550,7 +550,7 @@ bank.push(...[
     "id": 37,
     "group": "Investigate",
     "title": "Điều tra deadlock trong SQL Server",
-    "prompt": "SQL Server báo một transaction bị chọn để hủy vì deadlock: hai transaction giữ khóa mà bên kia đang chờ. Dữ liệu nào cho thấy mỗi bên giữ và chờ khóa nào?",
+    "prompt": "Hai transaction đang giữ khóa mà bên kia cần. SQL Server báo deadlock và chọn một transaction để hủy. Xem dữ liệu nào để biết mỗi transaction giữ khóa nào và đang chờ khóa nào?",
     "code": "Update order và update inventory thỉnh thoảng xung đột khi đồng thời.",
     "options": [
       "Deadlock graph ghi lại câu lệnh và các khóa hai bên đang giữ hoặc chờ.",
@@ -565,7 +565,7 @@ bank.push(...[
     "id": 38,
     "group": "Investigate",
     "title": "API chậm ở bước mở kết nối DB",
-    "prompt": "Khi nhiều request đến cùng lúc, OpenAsync() chậm hơn rõ rệt nhưng thời gian chạy SELECT gần như không đổi. Nên kiểm gì tiếp?",
+    "prompt": "Khi nhiều request đến cùng lúc, bước mở kết nối DB bằng OpenAsync() mất nhiều thời gian hơn, còn thời gian chạy SELECT gần như giữ nguyên. Bạn sẽ kiểm tra gì tiếp?",
     "code": "OpenAsync 15 → 900 ms; SELECT 80 → 82 ms",
     "options": [
       "Chuyển datetime sang UTC.",
@@ -580,7 +580,7 @@ bank.push(...[
     "id": 39,
     "group": "Investigate",
     "title": "Phân biệt lỗi DNS và lỗi máy chủ",
-    "prompt": "Ứng dụng báo không phân giải được tên api.partner.example trước khi nhận bất kỳ HTTP status nào. Kiểm tra gì sát nhất với lỗi đã thấy?",
+    "prompt": "Ứng dụng báo không tìm được địa chỉ IP cho api.partner.example và chưa nhận được phản hồi HTTP. Bạn sẽ kiểm tra gì trước để tìm nguyên nhân?",
     "options": [
       "Tăng timeout của truy vấn SQL.",
       "Đọc log xử lý HTTP ở máy chủ đối tác trước.",
@@ -593,8 +593,8 @@ bank.push(...[
   {
     "id": 40,
     "group": "Investigate",
-    "title": "Client hủy và timeout cho cùng một exception",
-    "prompt": "Dịch vụ có hai token riêng: một token báo client ngắt kết nối và một token báo hết thời gian chờ. Cả hai đều có thể dẫn đến OperationCanceledException.\n\nNên ghi gì để phân biệt hai nguồn hủy khi điều tra?",
+    "title": "Phân biệt client ngắt kết nối và hết thời gian chờ",
+    "prompt": "Dịch vụ dùng hai token hủy riêng: một token báo client ngắt kết nối, một token báo hết thời gian chờ. Cả hai trường hợp đều có thể gây ra OperationCanceledException.\n\nLog cần ghi gì để phân biệt hai nguyên nhân?",
     "code": "Log hiện tại: operation cancelled",
     "options": [
       "Gộp mọi lần hủy vào HTTP 500.",
@@ -609,7 +609,7 @@ bank.push(...[
     "id": 41,
     "group": "Design",
     "title": "Vòng đời DbContext trong worker",
-    "prompt": "Một BackgroundService chạy lâu và xử lý nhiều job. AppDbContext được đăng ký scoped: mỗi DI scope có một instance riêng.\n\nWorker nên tạo và giải phóng DbContext ở bước nào của mỗi job?",
+    "prompt": "Một BackgroundService chạy lâu và xử lý nhiều job. AppDbContext được đăng ký scoped, nghĩa là mỗi DI scope có một instance riêng.\n\nVới mỗi job, worker nên tạo DbContext ở bước nào và giải phóng nó khi nào?",
     "code": "Một BackgroundService phục vụ nhiều job liên tiếp.",
     "options": [
       "Tạo DI scope cho từng job, lấy DbContext từ scope đó và dispose scope khi job kết thúc.",
@@ -638,8 +638,8 @@ bank.push(...[
   {
     "id": 43,
     "group": "Design",
-    "title": "Khôi phục khi xử lý một phần lô nhập",
-    "prompt": "Worker nhập từng dòng từ tệp CSV. Mỗi dòng được lưu trong một transaction riêng. Nếu worker dừng giữa chừng, khi chạy lại cần tiếp tục và tránh nhập trùng. Tệp có mã lần nhập ổn định và số dòng cố định. Chọn cách phù hợp.",
+    "title": "Tiếp tục nhập CSV sau khi worker dừng",
+    "prompt": "Worker nhập từng dòng của một tệp CSV và lưu mỗi dòng trong một transaction riêng. Khi chạy lại sau sự cố, worker dùng cùng mã lần nhập và cùng tệp có số dòng giữ nguyên. Nên xử lý thế nào để tiếp tục mà không ghi trùng những dòng đã lưu?",
     "options": [
       "Chỉ lưu tổng số dòng đã đọc ở cuối tệp.",
       "Đánh dấu cả tệp đã nhập ngay trước khi bắt đầu.",
@@ -653,7 +653,7 @@ bank.push(...[
     "id": 44,
     "group": "Design",
     "title": "Cấu hình quyền lợi theo từng câu lạc bộ",
-    "prompt": "Điều kiện nhận quyền lợi và nhãn nút khác nhau giữa các câu lạc bộ, nhưng các bước xử lý giống nhau.\n\nNên tổ chức phần khác biệt thế nào để mỗi câu lạc bộ có thể được kiểm thử riêng mà vẫn dùng chung luồng xử lý?",
+    "prompt": "Các câu lạc bộ có quy tắc khác nhau để quyết định thành viên được hưởng quyền lợi nào và nút hiển thị chữ gì. Các bước xử lý còn lại giống nhau.\n\nNên tổ chức các quy tắc riêng thế nào để kiểm thử từng câu lạc bộ mà vẫn dùng chung các bước xử lý?",
     "code": "Rule đầu vào: club, member state, entitlement type",
     "options": [
       "Tách cả API cho mỗi club dù chỉ khác vài giá trị.",
@@ -683,7 +683,7 @@ bank.push(...[
     "id": 46,
     "group": "Design",
     "title": "Hai request mua cùng sản phẩm cuối cùng",
-    "prompt": "Hai request cùng mua 1 sản phẩm khi chỉ còn 1. Ứng dụng chạy hai instance dùng chung DB. Chọn cách chỉ cho một request thành công. Mỗi SKU có đúng một dòng tồn kho.",
+    "prompt": "Hai request cùng mua một đơn vị của cùng một SKU, trong khi kho chỉ còn một đơn vị. Ứng dụng chạy hai instance dùng chung DB, và mỗi SKU có đúng một dòng lưu số lượng tồn kho. Chọn cách bảo đảm chỉ một request thành công.",
     "code": "Tồn ban đầu: 1\nRequest A: mua 1\nRequest B: mua 1",
     "options": [
       "Dùng lock C# static quanh phép trừ.",
@@ -697,8 +697,8 @@ bank.push(...[
   {
     "id": 47,
     "group": "Design",
-    "title": "Tính thời gian còn lại trước khi thử lại",
-    "prompt": "API có tối đa 3 giây cho lần gọi đầu, thời gian chờ giữa các lần và mọi lần thử lại. Lần đầu gặp lỗi tạm thời sau 2,6 giây.\n\nNếu thử lại, lấy mốc nào để giới hạn lần kế tiếp?",
+    "title": "Giới hạn thời gian khi thử lại",
+    "prompt": "API có tổng cộng 3 giây cho lần gọi đầu, thời gian chờ và mọi lần thử lại. Lần đầu gặp lỗi tạm thời sau 2,6 giây.\n\nNếu thử lại, API nên dựa vào mốc nào để đặt thời hạn cho lần tiếp theo?",
     "options": [
       "Mỗi attempt tự tạo timeout 3 s từ đầu.",
       "Bỏ giới hạn thời gian khi bắt đầu retry.",
@@ -712,7 +712,7 @@ bank.push(...[
     "id": 48,
     "group": "Design",
     "title": "Giới hạn tác động khi dịch vụ phụ bị chậm",
-    "prompt": "Trang chi tiết sản phẩm có phần gợi ý tùy chọn. Nếu hệ thống gợi ý phản hồi chậm, thông tin sản phẩm chính vẫn phải hiện trong thời hạn. Chọn cách phù hợp.",
+    "prompt": "Trang chi tiết sản phẩm có phần gợi ý tùy chọn. Trang phải hiển thị thông tin chính của sản phẩm đúng hạn, kể cả khi dịch vụ gợi ý phản hồi chậm. Nên xử lý thế nào?",
     "options": [
       "Chờ phần gợi ý xong rồi trả toàn bộ nội dung.",
       "Dùng chung một timeout dài cho mọi bước.",
@@ -726,7 +726,7 @@ bank.push(...[
     "id": 49,
     "group": "API",
     "title": "Trả kết quả sau thao tác xóa",
-    "prompt": "API đã xóa thành công một nhãn và hợp đồng không yêu cầu trả dữ liệu nào trong body. Status nào diễn đạt rõ việc thành công mà không có nội dung?",
+    "prompt": "API đã xóa nhãn thành công. Theo hợp đồng API, phản hồi thành công có phần nội dung để trống. Mã trạng thái HTTP nào diễn đạt rõ nhất kết quả đó?",
     "options": [
       "204 No Content.",
       "202 Accepted.",
@@ -783,7 +783,7 @@ bank.push(...[
     "id": 53,
     "group": "API",
     "title": "Phản hồi API khi pageSize vượt giới hạn",
-    "prompt": "Hợp đồng API yêu cầu báo lỗi đầu vào nếu pageSize nằm ngoài khoảng 1 đến 50. Với yêu cầu dưới đây, chọn hai thành phần phản hồi phù hợp.",
+    "prompt": "Hợp đồng API yêu cầu báo lỗi đầu vào nếu pageSize nằm ngoài khoảng từ 1 đến 50. Với request bên dưới, chọn mã HTTP và nội dung lỗi phù hợp.",
     "code": "GET /orders?pageSize=75",
     "options": [
       "Phản hồi 400 Bad Request.",
@@ -798,7 +798,7 @@ bank.push(...[
     "id": 54,
     "group": "API",
     "title": "Ảnh xem trước và job tạo lại ảnh thu nhỏ",
-    "prompt": "Có hai việc khác nhau: tạo ảnh xem trước ngay trong HTTP request, và tạo lại toàn bộ ảnh thu nhỏ bằng worker.\n\nClient ngắt kết nối thì ảnh xem trước không cần làm tiếp. Job trong hàng đợi vẫn phải chạy dù request đã kết thúc. Mỗi việc nên dùng CancellationToken nào?",
+    "prompt": "API tạo ảnh xem trước ngay trong HTTP request. Việc tạo lại toàn bộ ảnh thu nhỏ được giao cho worker qua hàng đợi.\n\nNếu client ngắt kết nối, việc tạo ảnh xem trước không cần tiếp tục. Job trong hàng đợi vẫn phải chạy dù request đã kết thúc. Mỗi việc nên dùng CancellationToken nào?",
     "code": "ResizePreviewAsync(...)  // tạo ảnh xem trước\nRebuildAllAsync(...)     // tạo lại ảnh thu nhỏ ở nền",
     "options": [
       "Dùng CancellationToken.None cho cả hai.",
@@ -827,7 +827,7 @@ bank.push(...[
     "id": 56,
     "group": "API",
     "title": "Chọn dữ liệu cho cursor khi đơn hàng trùng giờ",
-    "prompt": "API sắp xếp theo CreatedAt giảm dần, nếu trùng thì theo Id giảm dần. Cursor là mốc để lấy tiếp trang sau. Mốc này cần chứa thông tin nào?",
+    "prompt": "API sắp xếp theo CreatedAt giảm dần, nếu trùng thì theo Id giảm dần. Cursor đánh dấu vị trí bắt đầu lấy trang tiếp theo. Cursor cần lưu những giá trị nào của dòng cuối trang hiện tại?",
     "code": "Last: (2026-12-08T03:00:00Z, 42)",
     "options": [
       "Chỉ pageSize.",
@@ -842,7 +842,7 @@ bank.push(...[
     "id": 57,
     "group": "SQL/EF Core",
     "title": "Đếm tổng số đơn đã lọc khi lấy trang 2",
-    "prompt": "API trả trang 2 của các đơn Paid. total phải là số đơn Paid trên tất cả các trang. Nên viết phần đếm và lấy trang thế nào?",
+    "prompt": "API trả trang 2 của danh sách đơn Paid. Trường total phải đếm tất cả các đơn Paid, kể cả các đơn ở trang khác. Nên viết truy vấn đếm và truy vấn lấy trang 2 thế nào?",
     "code": "IQueryable<Order> paid = db.Orders.Where(o => o.Status == Paid);",
     "options": [
       "Đếm trên paid chưa phân trang. Để lấy items, sắp xếp paid rồi dùng Skip và Take.",
@@ -871,7 +871,7 @@ bank.push(...[
     "id": 59,
     "group": "SQL/EF Core",
     "title": "Lọc theo hàm C# mà EF Core không dịch được",
-    "prompt": "EF Core không biết dịch hàm C# tự viết Normalize() sang SQL. Vẫn cần lọc tên đã chuẩn hóa tại DB. Làm sao giữ bộ lọc ở DB?",
+    "prompt": "EF Core không dịch được hàm C# tự viết Normalize() sang SQL. Cần thay đổi gì để DB vẫn lọc theo tên đã chuẩn hóa?",
     "code": "db.Users.Where(u => Normalize(u.Name) == key)",
     "options": [
       "Đổi ToListAsync thành CountAsync thì mọi method tự dịch.",
@@ -887,7 +887,7 @@ bank.push(...[
     "id": 60,
     "group": "SQL/EF Core",
     "title": "Điều kiện lấy trang sau khi nhiều hàng trùng giờ",
-    "prompt": "Truy vấn LINQ sắp đơn hàng theo CreatedAt giảm dần, sau đó theo Id giảm dần. Dòng cuối của trang vừa xem có CreatedAt = t và Id = id.\n\nĐiều kiện LINQ nào lấy đúng các dòng đứng sau dòng cuối?",
+    "prompt": "Truy vấn LINQ sắp đơn hàng theo CreatedAt giảm dần, sau đó theo Id giảm dần. Đơn cuối của trang hiện tại có CreatedAt = t và Id = id.\n\nĐiều kiện Where nào chọn đúng các đơn nằm sau đơn đó theo thứ tự đã cho?",
     "code": "var last = (CreatedAt: t, Id: id);",
     "options": [
       "CreatedAt <= t",
@@ -902,7 +902,7 @@ bank.push(...[
     "id": 61,
     "group": "SQL/EF Core",
     "title": "Số dòng SQL khi ghép bài viết và người đóng góp",
-    "prompt": "Một blog có 10 bài viết và 6 người đóng góp. Truy vấn nối cả hai bảng con với Blog theo BlogId, không lọc thêm và không dùng DISTINCT.\n\nTrước khi ứng dụng gom lại kết quả, SQL trả bao nhiêu dòng cho blog đó?",
+    "prompt": "Một blog có 10 bài viết và 6 người đóng góp. Truy vấn nối cả hai bảng con với Blog theo BlogId, không lọc thêm và không dùng DISTINCT.\n\nNgay sau hai phép JOIN, SQL trả bao nhiêu dòng cho blog này?",
     "code": "Blogs LEFT JOIN Posts        ON Posts.BlogId = Blogs.Id\n      LEFT JOIN Contributors ON Contributors.BlogId = Blogs.Id",
     "options": [
       "6",
@@ -917,7 +917,7 @@ bank.push(...[
     "id": 62,
     "group": "SQL/EF Core",
     "title": "EF Core tracking khi kết quả chứa entity Blog",
-    "prompt": "EF Core đang bật tracking và query không dùng AsNoTracking(). Kết quả mỗi dòng là một object ẩn danh: new { Blog = b, b.Url }.\n\nEF Core có theo dõi thay đổi của entity Blog bên trong object đó không?",
+    "prompt": "EF Core đang bật tracking và query không dùng AsNoTracking(). Mỗi phần tử trong kết quả là một đối tượng ẩn danh chứa entity Blog và giá trị Url.\n\nEF Core có theo dõi thay đổi của entity Blog trong kết quả này không?",
     "code": "var x = await db.Blogs.Select(b => new { Blog = b, b.Url }).ToListAsync(ct);",
     "options": [
       "Không, vì kiểu bên ngoài là kiểu ẩn danh.",
@@ -946,7 +946,7 @@ bank.push(...[
     "id": 64,
     "group": "SQL/EF Core",
     "title": "Lọc tổng số đơn theo từng khách",
-    "prompt": "Cần trả các khách có ít nhất 3 đơn Paid. Bảng Orders có CustomerId và Status. Chọn hai thành phần SQL để lọc đúng trước và sau khi gom nhóm.",
+    "prompt": "Cần lấy những khách hàng có ít nhất 3 đơn Paid. Bảng Orders có CustomerId và Status. Chọn hai thành phần SQL: một để lọc đơn trước khi nhóm theo khách hàng và một để lọc kết quả sau khi nhóm.",
     "options": [
       "WHERE Status = 'Paid' trước GROUP BY.",
       "WHERE COUNT(*) >= 3 trước GROUP BY.",
@@ -960,7 +960,7 @@ bank.push(...[
     "id": 65,
     "group": "SQL/EF Core",
     "title": "Dữ liệu thay đổi giữa lúc đếm và lấy trang",
-    "prompt": "API chạy hai query: đếm tổng số đơn, rồi lấy một trang kết quả. Một đơn mới được thêm vào giữa hai query, nên tổng và danh sách có thể nhìn thấy dữ liệu khác nhau.\n\nSQL Server đã bật ALLOW_SNAPSHOT_ISOLATION. Cần chạy hai query thế nào để chúng cùng thấy một phiên bản dữ liệu?",
+    "prompt": "API chạy hai query: một để đếm tổng số đơn, một để lấy một trang. Nếu có đơn mới được thêm vào giữa hai query, số đếm và danh sách có thể được tính từ hai trạng thái khác nhau của DB.\n\nSQL Server đã bật ALLOW_SNAPSHOT_ISOLATION. Cần chạy hai query thế nào để cả hai đọc cùng một phiên bản dữ liệu?",
     "code": "total = await query.CountAsync(ct);\nitems = await ordered.Take(20).ToListAsync(ct);",
     "options": [
       "Chỉ dùng chung một DbContext.",
@@ -975,7 +975,7 @@ bank.push(...[
     "id": 66,
     "group": "Testing",
     "title": "Kiểm thử không gửi thông báo khi lưu thất bại",
-    "prompt": "Trong bài kiểm thử, thay kho lưu trữ và thành phần gửi email bằng hai đối tượng giả lập riêng. Cần xác nhận dịch vụ không gửi email nếu lưu thất bại.\n\nChọn hai bước trực tiếp kiểm tra hành vi này.",
+    "prompt": "Bài test thay kho lưu trữ và bộ gửi email bằng hai đối tượng giả lập riêng. Cần xác nhận dịch vụ không gửi email nếu lưu thất bại.\n\nChọn hai bước trực tiếp kiểm tra hành vi này.",
     "options": [
       "Cấu hình fake lưu trữ báo lỗi khi lưu.",
       "Cấu hình lưu thành công rồi kiểm có email.",
@@ -1017,7 +1017,7 @@ bank.push(...[
     "id": 69,
     "group": "Testing",
     "title": "Kiểm thử thứ tự phân trang với dữ liệu trùng giờ",
-    "prompt": "API trả hai đơn mỗi trang, sắp theo CreatedAt giảm dần rồi Id giảm dần. Dữ liệu hiện tại không có hai đơn nào trùng CreatedAt.\n\nNên thêm dữ liệu và kiểm tra kết quả thế nào để phát hiện sai thứ tự giữa hai trang?",
+    "prompt": "API trả hai đơn mỗi trang, sắp theo CreatedAt giảm dần rồi Id giảm dần. Dữ liệu test hiện chưa có đơn nào trùng CreatedAt.\n\nNên thêm những đơn nào và kiểm tra thứ tự trên hai trang thế nào để phát hiện lỗi?",
     "options": [
       "Thêm 100 dòng timestamp khác nhau.",
       "Assert chỉ HTTP 200 cả hai trang.",
@@ -1030,8 +1030,8 @@ bank.push(...[
   {
     "id": 70,
     "group": "Testing",
-    "title": "Kiểm thử giới hạn số lần retry",
-    "prompt": "Worker được thử gửi tối đa ba lần tổng cộng, tính cả lần đầu. Có thể thay bộ chờ bằng fake trong test. Ca nào bắt được lỗi worker gọi lần thứ tư?",
+    "title": "Kiểm tra worker không gửi quá số lần cho phép",
+    "prompt": "Worker được gửi tối đa ba lần, tính cả lần đầu. Bài test có thể dùng fake để bỏ qua thời gian chờ thật giữa các lần gửi. Ca test nào phát hiện được việc worker gọi lần thứ tư?",
     "options": [
       "Cho fake gửi luôn báo lỗi. Kiểm lỗi cuối và đúng ba lần gọi.",
       "Cho fake thành công ngay và chỉ kiểm không có lỗi.",
@@ -1045,7 +1045,7 @@ bank.push(...[
     "id": 71,
     "group": "Testing",
     "title": "Kiểm thử HTTP với dịch vụ ngoài được thay bằng fake",
-    "prompt": "Cần gửi HTTP qua routing, middleware và DI của ASP.NET Core, rồi kiểm JSON trả về. Dịch vụ bên ngoài phải được thay bằng fake. Nên dùng cách nào?",
+    "prompt": "Cần gửi HTTP request vào ứng dụng ASP.NET Core để dùng routing, middleware và DI thật, rồi kiểm tra JSON phản hồi. Khi chạy test, dịch vụ bên ngoài phải được thay bằng fake. Nên thiết lập bài test thế nào?",
     "code": "GET /api/orders/7 trả về DTO hoặc 404.",
     "options": [
       "Unit test trực tiếp controller, không dựng host.",
@@ -1060,7 +1060,7 @@ bank.push(...[
     "id": 72,
     "group": "Testing",
     "title": "Kiểm thử đơn hàng đã thực sự lưu vào DB",
-    "prompt": "Repository mock luôn báo thành công, nên test hiện tại không phát hiện việc quên SaveChangesAsync(). Test nào kiểm được đơn thực sự đã lưu?",
+    "prompt": "Repository giả lập trong bài test luôn báo thành công, nên test hiện tại không phát hiện được việc quên SaveChangesAsync(). Nên viết bài test nào để biết đơn đã thực sự được lưu vào DB?",
     "code": "PUT /orders/7 sau đó đọc lại order",
     "options": [
       "Assert mock trả true mà không chạy endpoint.",
@@ -1076,7 +1076,7 @@ bank.push(...[
     "id": 73,
     "group": "Testing",
     "title": "Kiểm thử API từ chối số lượng âm mà không ghi DB",
-    "prompt": "Khi số lượng âm, API phải trả 400 và không thay đổi dữ liệu. Ngoài kiểm status 400, kiểm gì để chắc rằng không có ghi dữ liệu ngoài ý muốn?",
+    "prompt": "Khi nhận số lượng âm, API phải trả 400 và giữ nguyên dữ liệu. Ngoài mã 400, cần kiểm tra gì để chắc rằng request này không tạo hoặc sửa bản ghi?",
     "code": "POST /reservations { \"quantity\": -3 }",
     "options": [
       "Response có một header Date.",
@@ -1090,8 +1090,8 @@ bank.push(...[
   {
     "id": 74,
     "group": "Testing",
-    "title": "Kiểm thử lúc worker gửi event ở nền",
-    "prompt": "Đặt hàng xong, một worker gửi event ở nền. Khi viết test, chưa thể kiểm tra kết quả bên nhận ngay vì worker có thể chưa gửi xong.\n\nTest nên đợi tín hiệu nào thay vì Sleep một khoảng cố định?",
+    "title": "Kiểm thử sự kiện do worker gửi",
+    "prompt": "Sau khi đặt hàng, worker gửi sự kiện ở chế độ nền. Ngay khi thao tác đặt hàng hoàn tất, worker có thể vẫn chưa gửi xong.\n\nBài test nên chờ tín hiệu nào thay vì đợi một khoảng thời gian cố định?",
     "code": "await orderService.PlaceAsync(order, ct);",
     "options": [
       "Chờ fake subscriber báo đã nhận event. Đặt giới hạn chờ để test báo lỗi nếu tín hiệu không tới.",
@@ -1135,7 +1135,7 @@ bank.push(...[
     "id": 77,
     "group": "Debug",
     "title": "Coi các mã khác chữ hoa là cùng một mã",
-    "prompt": "Một Dictionary<string, int> lưu mã SKU, và quy tắc nghiệp vụ coi sku-7 và SKU-7 là một mã. SKU là định danh kỹ thuật, không phụ thuộc ngôn ngữ. Nên tạo dictionary với bộ so sánh nào?",
+    "prompt": "Một Dictionary<string, int> lưu mã SKU. Theo quy tắc nghiệp vụ, sku-7 và SKU-7 là cùng một mã, dù máy chạy dùng thiết lập ngôn ngữ nào. Nên tạo dictionary với bộ so sánh nào?",
     "options": [
       "StringComparer.Ordinal",
       "StringComparer.OrdinalIgnoreCase",
@@ -1149,7 +1149,7 @@ bank.push(...[
     "id": 78,
     "group": "Debug",
     "title": "Parse số thập phân từ định dạng cố định",
-    "prompt": "Tệp trao đổi quy định dấu chấm là dấu thập phân và không có dấu phân nhóm. Chuỗi 12.50 phải cho ra 12,5 dù máy chạy dùng thiết lập vùng khác nhau. Nên làm gì?",
+    "prompt": "Tệp trao đổi luôn dùng dấu chấm để phân cách phần thập phân và không dùng dấu phân nhóm hàng nghìn. Ứng dụng phải đọc chuỗi 12.50 thành cùng một giá trị số trên mọi máy. Nên làm gì?",
     "options": [
       "Parse bằng thiết lập vùng hiện tại.",
       "Bỏ mọi dấu chấm trước khi parse.",
@@ -1176,8 +1176,8 @@ bank.push(...[
   {
     "id": 80,
     "group": "Investigate",
-    "title": "Phân biệt tăng bộ nhớ tạm thời và giữ object",
-    "prompt": "Sau nhiều đợt tải giống nhau, mức bộ nhớ managed còn lại sau Gen 2 GC tăng dần dù ứng dụng đã trở về trạng thái rảnh. Bước nào giúp tìm loại object đang bị giữ?",
+    "title": "Tìm đối tượng còn bị giữ trong bộ nhớ",
+    "prompt": "Sau nhiều đợt tải giống nhau, ứng dụng đã trở lại trạng thái rảnh. Tuy vậy, lượng bộ nhớ managed còn sử dụng sau mỗi lần GC thế hệ 2 vẫn tăng. Bước nào giúp tìm loại đối tượng còn bị giữ trong bộ nhớ?",
     "options": [
       "So sánh hai ảnh chụp heap managed sau các đợt tải và xem các đường tham chiếu giữ những object tăng lên.",
       "Chỉ nhìn mức RAM cao nhất của tiến trình.",
@@ -1191,7 +1191,7 @@ bank.push(...[
     "id": 81,
     "group": "Investigate",
     "title": "Tìm nguồn dữ liệu cũ sau khi cập nhật",
-    "prompt": "API đọc trả giá cũ ngay sau khi cập nhật. Ứng dụng có cache và có thể đọc từ bản sao DB. Thu thập gì để phân biệt cache cũ và độ trễ đồng bộ bản sao?",
+    "prompt": "Ngay sau khi cập nhật giá, API lấy thông tin sản phẩm vẫn trả giá cũ. Ứng dụng dùng cache và có thể đọc từ bản sao DB. Cần thu thập thông tin gì để biết dữ liệu cũ đến từ cache hay do bản sao đồng bộ chậm?",
     "options": [
       "Số lần triển khai trong tháng.",
       "Giá trị và phiên bản ở DB chính, ở bản sao và ở cache, kèm nguồn mà request đọc thực tế đã dùng.",
@@ -1205,7 +1205,7 @@ bank.push(...[
     "id": 82,
     "group": "Investigate",
     "title": "Tìm nơi công việc bị chậm trong hàng đợi",
-    "prompt": "Người dùng chờ lâu mới nhận báo cáo. Chưa rõ job chờ worker hay worker xử lý lâu. Cần ghi các mốc nào trên cùng một JobId?",
+    "prompt": "Người dùng chờ lâu mới nhận được báo cáo. Với mỗi JobId, cần ghi những thời điểm nào để đo riêng thời gian job nằm trong hàng đợi và thời gian worker xử lý?",
     "options": [
       "Giờ client mở trang và giờ client đóng trang.",
       "Chỉ giờ worker hoàn thành.",
@@ -1233,7 +1233,7 @@ bank.push(...[
     "id": 84,
     "group": "Design",
     "title": "Giới hạn số việc chạy đồng thời",
-    "prompt": "Một worker nhận hàng nghìn job nhỏ. Mỗi job gọi cùng một dịch vụ bên ngoài. Dịch vụ chỉ chịu được tối đa 8 lời gọi đồng thời từ worker. Nên tổ chức xử lý thế nào?",
+    "prompt": "Một worker nhận hàng nghìn job nhỏ. Mỗi job gửi request đến cùng một dịch vụ bên ngoài. Dịch vụ chỉ chịu được tối đa 8 request từ worker đang xử lý cùng lúc. Nên tổ chức các job thế nào?",
     "options": [
       "Giới hạn 8 lượt xử lý đồng thời và chờ có chỗ trước khi bắt đầu job tiếp theo.",
       "Khởi chạy mọi job cùng lúc rồi dùng Task.WhenAll để đợi.",
@@ -1247,7 +1247,7 @@ bank.push(...[
     "id": 85,
     "group": "Design",
     "title": "Tách quy tắc giảm giá khỏi cách nhận yêu cầu",
-    "prompt": "Cùng một quy tắc giảm giá phải áp dụng từ API và từ job nhập đơn. Quy tắc chỉ cần danh sách mặt hàng, mã khách và cấu hình giảm giá. Đặt quy tắc ở đâu để hai luồng dùng chung?",
+    "prompt": "Cả API và job nhập đơn đều phải tính giảm giá theo cùng một quy tắc. Quy tắc chỉ cần danh sách mặt hàng, mã khách và cấu hình giảm giá. Nên đặt quy tắc ở đâu để cả hai cùng dùng?",
     "options": [
       "Trong middleware xử lý HTTP.",
       "Trong hàm nghiệp vụ nhận các dữ liệu cần thiết, để API và job cùng gọi.",
@@ -1275,7 +1275,7 @@ bank.push(...[
     "id": 87,
     "group": "Design",
     "title": "Dừng nhận job mới khi worker tắt",
-    "prompt": "Hệ thống dùng hàng đợi có cơ chế giao lại job chưa xác nhận. Khi nhận tín hiệu dừng, worker có một khoảng thời gian để kết thúc. Xử lý thế nào để tránh mất job?",
+    "prompt": "Nếu worker chưa xác nhận đã xử lý một job, hàng đợi có thể giao lại job đó. Khi nhận tín hiệu dừng, worker có một khoảng thời gian để kết thúc. Worker nên làm gì với các job đang xử lý để tránh mất job?",
     "options": [
       "Xác nhận tất cả job đã lấy rồi tắt ngay.",
       "Tiếp tục lấy job mới đến khi tiến trình bị dừng.",
@@ -1289,7 +1289,7 @@ bank.push(...[
     "id": 88,
     "group": "API",
     "title": "Tái sử dụng nội dung GET khi tài nguyên chưa đổi",
-    "prompt": "Client có nội dung đã lưu và ETag tương ứng. Client gọi GET với If-None-Match bằng ETag hiện tại của server. Phản hồi nào cho client dùng lại nội dung đã lưu?",
+    "prompt": "Client đã lưu nội dung và ETag tương ứng. Client gửi GET với If-None-Match bằng ETag hiện tại của server. Server nên phản hồi thế nào để client biết có thể dùng lại nội dung đã lưu?",
     "options": [
       "304 Not Modified, không có body.",
       "412 Precondition Failed.",
@@ -1317,7 +1317,7 @@ bank.push(...[
     "id": 90,
     "group": "API",
     "title": "Phân biệt body vắng trường và đặt trường thành null",
-    "prompt": "API PATCH quy định bỏ qua thuộc tính phone nếu client không gửi, còn gửi phone: null thì xóa số cũ. Dữ liệu deserialize sang một string nullable khiến hai trường hợp đều có giá trị null. Cần làm gì?",
+    "prompt": "Theo hợp đồng PATCH, nếu client bỏ qua phone thì API giữ số cũ; nếu client gửi phone: null thì API xóa số cũ. Khi chuyển JSON thành đối tượng C#, thuộc tính phone kiểu string nullable nhận giá trị null trong cả hai trường hợp. API cần làm gì để phân biệt chúng?",
     "code": "Chỉ cập nhật tên: {\"name\":\"An\"}\nXóa số điện thoại: {\"phone\":null}",
     "options": [
       "Coi mọi giá trị null là yêu cầu xóa.",
@@ -1346,7 +1346,7 @@ bank.push(...[
     "id": 92,
     "group": "API",
     "title": "Trả định danh lỗi ổn định cho client",
-    "prompt": "API trả lỗi khi mã phiếu đã tồn tại. Client cần nhận ra lỗi này để hiển thị hướng dẫn riêng, còn câu thông báo sẽ dịch theo ngôn ngữ. Client nên dựa vào gì?",
+    "prompt": "API báo lỗi khi mã phiếu đã tồn tại. Client cần nhận ra lỗi này để hiển thị hướng dẫn riêng, còn câu thông báo có thể đổi theo ngôn ngữ. Client nên dựa vào thông tin nào trong phản hồi?",
     "options": [
       "Một mã lỗi ổn định trong body, chẳng hạn duplicate_reference.",
       "Toàn bộ câu thông báo tiếng Việt.",
@@ -1388,7 +1388,7 @@ bank.push(...[
     "id": 95,
     "group": "SQL/EF Core",
     "title": "Tránh đọc tất cả chi tiết chỉ để hỏi có tồn tại",
-    "prompt": "Service chỉ cần biết khách 17 có đơn chưa thanh toán hay không. Dùng EF Core, biểu thức nào gửi kiểm tra tồn tại xuống DB?",
+    "prompt": "Service chỉ cần biết khách 17 có ít nhất một đơn chưa thanh toán hay không. Biểu thức EF Core nào để DB thực hiện phép kiểm tra này?",
     "options": [
       "Tải tất cả đơn, sau đó kiểm bằng Any trong bộ nhớ.",
       "Lấy danh sách đơn rồi kiểm Count trên danh sách.",
@@ -1402,7 +1402,7 @@ bank.push(...[
     "id": 96,
     "group": "SQL/EF Core",
     "title": "Chọn thứ tự cột cho index tìm đơn theo khách",
-    "prompt": "Truy vấn chính lọc chính xác theo CustomerId, sau đó lấy các đơn mới nhất theo CreatedAt giảm dần. Trong các index sau, index nào phù hợp nhất với mẫu truy vấn này?",
+    "prompt": "Truy vấn lấy đơn của một CustomerId cụ thể, rồi sắp theo CreatedAt từ mới đến cũ. Trong các index sau, index nào phù hợp nhất?",
     "options": [
       "Index ghép (CustomerId, CreatedAt DESC).",
       "Index chỉ gồm CreatedAt.",
@@ -1416,7 +1416,7 @@ bank.push(...[
     "id": 97,
     "group": "Testing",
     "title": "Kiểm thử hai tài khoản độc lập",
-    "prompt": "Mỗi người dùng chỉ được thấy phiếu của mình. Test hiện tại tạo một người và một phiếu. Cần thêm ca nào để bắt lỗi truy vấn bỏ điều kiện lọc theo người sở hữu?",
+    "prompt": "Mỗi người dùng chỉ được thấy phiếu của mình. Bài test hiện chỉ tạo một người dùng và một phiếu. Cần thêm ca nào để phát hiện lỗi trả cả phiếu của người dùng khác?",
     "options": [
       "Tạo thêm một phiếu cùng chủ và kiểm tổng có hai phiếu.",
       "Tạo phiếu cho hai tài khoản, gọi API bằng tài khoản A và kiểm danh sách chỉ có mã phiếu của A.",
@@ -1430,7 +1430,7 @@ bank.push(...[
     "id": 98,
     "group": "Testing",
     "title": "Giữ dữ liệu riêng cho test chạy song song",
-    "prompt": "Hai test integration có thể chạy song song và cùng tạo khách mã TEST-01. Mỗi test cần đọc dữ liệu mình tạo. Cách nào tránh xung đột ngay cả khi thứ tự chạy thay đổi?",
+    "prompt": "Hai bài test tích hợp có thể chạy cùng lúc và cùng tạo khách mã TEST-01. Làm sao để mỗi bài luôn đọc đúng khách hàng do chính nó tạo, bất kể thứ tự chạy?",
     "options": [
       "Chờ 100 ms trước mỗi test.",
       "Bắt buộc test tạo khách chạy trước test còn lại.",
@@ -1458,7 +1458,7 @@ bank.push(...[
     "id": 100,
     "group": "Testing",
     "title": "Kiểm thử lỗi ghi trong một giao dịch",
-    "prompt": "Service tạo đầu phiếu rồi ghi các dòng chi tiết trong cùng transaction. Cần xác minh lỗi khi ghi chi tiết thực sự rollback đầu phiếu. Ca nào phù hợp?",
+    "prompt": "Service lưu phần thông tin chung và các dòng chi tiết của phiếu trong cùng transaction. Nếu ghi chi tiết thất bại, phần thông tin chung cũng phải được hủy bỏ. Bài test nào xác nhận được điều này?",
     "options": [
       "Dùng DB test, tạo lỗi ràng buộc ở bước ghi chi tiết, rồi dùng context mới xác nhận đầu phiếu không còn.",
       "Dùng mock ném lỗi và chỉ kiểm phương thức trả thất bại.",
@@ -1471,8 +1471,8 @@ bank.push(...[
   {
     "id": 101,
     "group": "Debug",
-    "title": "Sửa dữ liệu tồn làm đổi kết quả request khác",
-    "prompt": "Hai request dùng chung các object sản phẩm từ bộ nhớ đệm. Trang A cần gắn số tồn mới vào kết quả của mình, trong khi trang B vẫn đang đọc cùng dữ liệu gốc. Cách nào cô lập phép gắn tồn mà không phải tải lại danh mục cho từng request?",
+    "title": "Cập nhật số lượng còn hàng khi dùng chung cache",
+    "prompt": "Hai request dùng chung các đối tượng sản phẩm lấy từ cache. Trang A cần thêm số lượng còn hàng mới nhất vào dữ liệu của mình, trong khi trang B vẫn dùng dữ liệu gốc. Làm sao để thay đổi của A không ảnh hưởng đến B và cũng không phải tải lại danh mục cho từng request?",
     "options": [
       "Tạo List<Product> mới từ danh sách gốc rồi sửa các Product bên trong.",
       "Tạo DTO riêng cho request, chép trường cần hiển thị và gắn số tồn lên DTO.",
@@ -1485,8 +1485,8 @@ bank.push(...[
   {
     "id": 102,
     "group": "Debug",
-    "title": "Đọc sai bảng kết quả từ stored procedure",
-    "prompt": "Procedure trả lần lượt bảng sản phẩm, bảng giá và bảng quyền. C# đọc chúng theo Tables[0], Tables[1], Tables[2]. Một thay đổi chèn bảng ảnh trước bảng giá. Vì sao bộ đọc cũ xử lý sai dù cả bốn SELECT chạy thành công?",
+    "title": "Mã C# đọc sai khi thứ tự kết quả SQL thay đổi",
+    "prompt": "Stored procedure trả ba tập kết quả theo thứ tự: sản phẩm, giá và quyền. Mã C# đọc chúng theo vị trí Tables[0], Tables[1] và Tables[2]. Sau khi chèn tập kết quả ảnh trước tập giá, vì sao mã cũ xử lý sai dù cả bốn lệnh SELECT đều thành công?",
     "options": [
       "SQL Server tự bỏ bảng ảnh khi có bảng giá.",
       "Tables[1] vẫn là bảng giá nếu tên cột giống trước.",
@@ -1500,7 +1500,7 @@ bank.push(...[
     "id": 103,
     "group": "Debug",
     "title": "Cấu hình trống vẫn thắng giá trị mặc định",
-    "prompt": "Cấu hình mở rộng trả về value ?? \"Newest\". Bản ghi đang hoạt động có value là chuỗi chỉ chứa hai dấu cách. Khi chuyển giá trị này sang chế độ sắp xếp, ứng dụng báo không hợp lệ. Vì sao mặc định chưa được dùng?",
+    "prompt": "Ứng dụng dùng value ?? \"Newest\" để chọn cách sắp xếp. Bản ghi cấu hình đang dùng có value gồm đúng hai dấu cách. Khi chuyển giá trị này thành chế độ sắp xếp, ứng dụng báo không hợp lệ. Vì sao biểu thức không lấy \"Newest\"?",
     "options": [
       "Vì ?? chỉ dùng mặc định với null. Chuỗi trắng vẫn là một chuỗi.",
       "Vì kết quả ?? luôn ép kiểu sang số.",
@@ -1513,8 +1513,8 @@ bank.push(...[
   {
     "id": 104,
     "group": "SQL/EF Core",
-    "title": "Lấy đủ ID cho biến thể của sản phẩm con",
-    "prompt": "Procedure cấu trúc của trang chi tiết gói G trả các dòng dùng để tìm dữ liệu trong cache. G chứa sản phẩm B có nhiều biến thể. Procedure hiện chỉ trả ID biến thể gắn trực tiếp với G. Cần bổ sung tập ID nào để dựng đủ dữ liệu của gói?",
+    "title": "Lấy đủ ID cho các biến thể trong gói sản phẩm",
+    "prompt": "Trang chi tiết gói G gọi một stored procedure để lấy các ID cần tra trong cache. Gói G chứa sản phẩm B, và B có các biến thể riêng. Procedure hiện chỉ trả ID của các biến thể gắn trực tiếp với G. Cần trả thêm những ID nào để trang hiển thị đầy đủ gói?",
     "options": [
       "Các ID sản phẩm đã bị ẩn trong cùng danh mục.",
       "Các ID nhóm quyền của người dùng đang xem.",
@@ -1528,7 +1528,7 @@ bank.push(...[
     "id": 105,
     "group": "Debug",
     "title": "Lỗi trùng khóa khi ghi cache một lô",
-    "prompt": "Hai lựa chọn khác nhau đều trỏ tới cùng sản phẩm con ID 72. Dữ liệu sản phẩm con giống nhau. Khi tạo dictionary với ID làm khóa, ToDictionary ném lỗi. Nên xử lý thế nào?",
+    "prompt": "Hai mục lựa chọn khác nhau cùng dẫn đến sản phẩm con có ID 72. Dữ liệu của sản phẩm con giống nhau ở cả hai mục. Khi dùng ToDictionary với ID sản phẩm làm khóa, đoạn mã báo lỗi. Nên xử lý dữ liệu này thế nào?",
     "options": [
       "Chỉ đổi tên biến dictionary.",
       "Sắp xếp các bản ghi theo ID để xử lý trùng.",
@@ -1541,8 +1541,8 @@ bank.push(...[
   {
     "id": 106,
     "group": "Debug",
-    "title": "Giá trị cache đến sau lại cũ hơn",
-    "prompt": "Bản ghi tồn kho phiên bản 12 tới instance B qua Redis trước phiên bản 11. Bộ nhận luôn ghi đè bất kể phiên bản. Sau hai lần nhận, B hiển thị kết quả nào?",
+    "title": "Bản cập nhật số lượng đến sai thứ tự",
+    "prompt": "Instance B nhận hai bản cập nhật số lượng còn hàng qua Redis. Bản phiên bản 12 đến trước bản phiên bản 11. Instance lưu đè dữ liệu mỗi khi nhận một bản cập nhật, bất kể phiên bản. Sau cả hai lần nhận, B hiển thị số lượng từ phiên bản nào?",
     "options": [
       "Dữ liệu phiên bản 11, vì thông điệp cuối cùng ghi đè cache.",
       "Dữ liệu phiên bản 12, vì Redis tự so phiên bản trong payload.",
@@ -1556,7 +1556,7 @@ bank.push(...[
     "id": 107,
     "group": "Debug",
     "title": "Mua bằng đúng giới hạn được phép",
-    "prompt": "Mỗi tài khoản được mua tối đa 5 áo cùng mã. Khách đã mua 2 áo trong một đơn chưa hủy, rồi thêm 1 áo và 2 áo trên hai dòng khác nhau của cùng giỏ.\n\nKết luận nào kèm đúng cách tính hạn mức?",
+    "prompt": "Mỗi tài khoản được mua tối đa 5 áo có cùng SKU. Khách đã mua 2 áo trong một đơn chưa hủy. Giỏ hiện có hai dòng cùng SKU, lần lượt 1 áo và 2 áo.\n\nNếu mua cả giỏ, khách có vượt giới hạn không? Chọn kết luận có cách tính đúng.",
     "options": [
       "Từ chối vì tổng đúng 5.",
       "Cho phép vì tổng đã mua và đang đặt bằng 5.",
@@ -1569,8 +1569,8 @@ bank.push(...[
   {
     "id": 108,
     "group": "Debug",
-    "title": "Mã voucher tự động còn trong form cũ",
-    "prompt": "Lúc mở trang, form chứa FREESHIP do hệ thống tự thêm. Sau đó khách đổi sang nhận tại cửa hàng, giỏ bỏ FREESHIP, nhưng tab cũ gửi FREESHIP,SAVE10. Khách chỉ vừa gõ SAVE10. Mã nào nên đi qua luồng nhập tay?",
+    "title": "Phân biệt mã hệ thống tự thêm và mã khách nhập",
+    "prompt": "Khi mở trang, khách thấy mã FREESHIP do hệ thống tự thêm. Sau đó khách đổi sang nhận tại cửa hàng, nên giỏ bỏ FREESHIP. Nhưng tab cũ gửi cả FREESHIP và SAVE10, trong khi khách chỉ vừa nhập SAVE10. Server nên xử lý mã nào như mã khách vừa tự nhập?",
     "options": [
       "Cả hai mã vì chúng cùng có trong POST.",
       "FREESHIP vì nó đứng đầu.",
@@ -1583,8 +1583,8 @@ bank.push(...[
   {
     "id": 109,
     "group": "Debug",
-    "title": "Tác vụ cũ xóa mất truy vấn đang chạy mới",
-    "prompt": "Ứng dụng lưu tác vụ tải danh mục theo mã công ty. Tác vụ A kết thúc chậm và đến lúc dọn dẹp thì khóa đó đã trỏ sang tác vụ B. Cách dọn dẹp nào an toàn?",
+    "title": "Xóa tác vụ đã hoàn tất khi một tác vụ khác đang chạy",
+    "prompt": "Ứng dụng lưu tác vụ đang tải danh mục theo mã công ty. Khi tác vụ A hoàn tất, mục lưu của công ty đó đã chứa tác vụ B. A nên xử lý mục lưu đó thế nào khi kết thúc?",
     "options": [
       "Dọn toàn bộ bảng tác vụ của các công ty.",
       "Xóa nếu khóa tồn tại, bất kể giá trị hiện tại.",
@@ -1597,8 +1597,8 @@ bank.push(...[
   {
     "id": 110,
     "group": "Investigate",
-    "title": "Cache hit mà SQL vẫn chạy",
-    "prompt": "Trang chi tiết đọc cấu trúc gói từ SQL trước. Sau đó toàn bộ dữ liệu sản phẩm con tìm thấy trong Redis. Log báo CacheHit nhưng bộ đếm SQL vẫn tăng. Nên xác minh gì trước?",
+    "title": "Tìm thấy dữ liệu trong Redis nhưng SQL vẫn chạy",
+    "prompt": "Trang chi tiết lấy từ SQL thông tin về những sản phẩm có trong gói. Sau đó, ứng dụng tìm thấy dữ liệu của tất cả các sản phẩm đó trong Redis. Log ghi CacheHit, nhưng số truy vấn SQL vẫn tăng. Bạn sẽ kiểm tra gì trước?",
     "options": [
       "Lệnh SQL tăng có phải procedure lấy cấu trúc được gọi trước cache hay không.",
       "Số màu hiển thị trên trang.",
@@ -1611,8 +1611,8 @@ bank.push(...[
   {
     "id": 111,
     "group": "Investigate",
-    "title": "Trang chi tiết tăng CPU khi cache đầy",
-    "prompt": "Trang chi tiết đọc payload nén từ Redis rồi giải nén, đọc JSON và lắp lại cấu trúc. Số lệnh SQL thấp nhưng CPU ứng dụng tăng ở nhóm gói lớn. Đo gì để tìm bước tốn CPU?",
+    "title": "Tìm bước dùng nhiều CPU khi hiển thị gói",
+    "prompt": "Trang chi tiết lấy dữ liệu nén từ Redis, giải nén, đọc JSON rồi ghép dữ liệu để hiển thị gói sản phẩm. Khi mở các gói lớn, ứng dụng dùng nhiều CPU hơn dù số truy vấn SQL vẫn thấp. Nên đo gì để biết bước nào dùng nhiều CPU?",
     "options": [
       "Chỉ ghi thời gian kết nối SQL.",
       "Đo riêng giải nén, đọc JSON và lắp cấu trúc theo kích thước payload, trên cùng tải.",
@@ -1625,8 +1625,8 @@ bank.push(...[
   {
     "id": 112,
     "group": "Investigate",
-    "title": "Danh mục lạnh gọi DB nhiều lần giữa các instance",
-    "prompt": "Mỗi tiến trình gộp những request đang tải danh mục của cùng công ty thành một tác vụ. Sau triển khai với bốn instance mới, trace thấy bốn truy vấn giống nhau cùng lúc. Nên kiểm gì trước?",
+    "title": "Nhiều instance cùng tải một danh mục",
+    "prompt": "Trong mỗi instance, nếu nhiều request cần danh mục của cùng một công ty, chúng chờ chung một lần tải. Sau khi triển khai bốn instance mới, trace cho thấy bốn truy vấn giống nhau chạy cùng lúc. Bạn sẽ kiểm tra gì trước?",
     "options": [
       "Số danh mục cha trong cơ sở dữ liệu.",
       "Số tài khoản quản trị đang đăng nhập.",
@@ -1639,8 +1639,8 @@ bank.push(...[
   {
     "id": 113,
     "group": "Investigate",
-    "title": "Tồn đã cập nhật nhưng màn hình chưa đổi",
-    "prompt": "Đơn thành công và DB đã giảm tồn. Trang sản phẩm ở một instance vẫn báo số cũ. Các instance nhận cập nhật cache qua Redis. Chọn hai việc giúp kiểm tra trọn đường từ DB tới trang hiển thị.",
+    "title": "DB đã cập nhật số lượng nhưng trang vẫn hiện số cũ",
+    "prompt": "Sau khi đặt hàng thành công, DB đã cập nhật số lượng còn trong kho. Trang sản phẩm do một instance phục vụ vẫn hiển thị số cũ. Các instance nhận bản cập nhật cache qua Redis.\n\nChọn hai bước để tìm xem số lượng mới bị bỏ sót ở đâu, từ lúc dữ liệu đổi trong DB đến lúc trang hiển thị.",
     "options": [
       "So thời gian tải ảnh giữa hai lần mở trang.",
       "Xác nhận lần làm mới tồn đã đọc sau commit và đã gửi bản cập nhật cho đúng mã sản phẩm.",
@@ -1653,8 +1653,8 @@ bank.push(...[
   {
     "id": 114,
     "group": "Investigate",
-    "title": "DB tăng tải đúng lúc Redis khôi phục",
-    "prompt": "Khi Redis lỗi, trang chi tiết chuyển sang truy vấn đầy đủ từ SQL, gọi là nhánh dự phòng. Để kiểm tải DB có tăng do nhánh này, cần ghép số liệu nào trong cùng khoảng thời gian?",
+    "title": "Kiểm tra tải SQL khi Redis gặp lỗi",
+    "prompt": "Khi Redis lỗi, trang chi tiết lấy toàn bộ dữ liệu cần hiển thị từ SQL. Nên đối chiếu những số liệu nào trong cùng khoảng thời gian để biết việc chuyển sang SQL có làm DB bận hơn không?",
     "options": [
       "Lỗi Redis, tỷ lệ chạy nhánh DB fallback, số lượt gọi procedure đầy đủ và tải DB.",
       "Chỉ số lượng người đăng nhập trong tuần.",
@@ -1667,8 +1667,8 @@ bank.push(...[
   {
     "id": 115,
     "group": "Investigate",
-    "title": "Sản phẩm dùng được ở trang này nhưng mất ở trang khác",
-    "prompt": "Danh mục lọc theo trạng thái hiển thị, danh mục cha, quyền thành viên và tồn. Sản phẩm 17 có trong dữ liệu tải ban đầu nhưng mất với một nhóm thành viên. Cách khoanh vùng tốt nhất là gì?",
+    "title": "Tìm điều kiện lọc làm sản phẩm biến mất",
+    "prompt": "Trang danh mục lọc sản phẩm theo trạng thái hiển thị, danh mục cha, quyền thành viên và số lượng còn hàng. Sản phẩm 17 có trong dữ liệu ban đầu nhưng không xuất hiện với một nhóm thành viên. Làm sao xác định bước nào đã loại sản phẩm đó?",
     "options": [
       "Bật tất cả quyền để xem có hiện không.",
       "Ghi kết quả từng điều kiện lọc cho sản phẩm 17 trên request tái hiện, kèm loại thành viên và phiên bản tồn.",
@@ -1681,8 +1681,8 @@ bank.push(...[
   {
     "id": 116,
     "group": "Investigate",
-    "title": "Bản mới qua health check nhưng chưa đọc được trang gói",
-    "prompt": "Instance mới chạy SELECT 1 thành công. Trang chi tiết gói mới lại báo lỗi từ procedure riêng. Cần kiểm tra gì để khoanh vùng lỗi phát hành?",
+    "title": "Kết nối DB thành công nhưng trang chi tiết gói báo lỗi",
+    "prompt": "Instance vừa triển khai kết nối được DB và chạy được SELECT 1. Tuy nhiên, khi mở trang chi tiết gói mới, lệnh gọi stored procedure của trang báo lỗi. Nên kiểm tra gì để tìm nguyên nhân?",
     "options": [
       "DNS của trình duyệt đầu tiên.",
       "Tăng timeout cho SELECT 1.",
@@ -1696,7 +1696,7 @@ bank.push(...[
     "id": 117,
     "group": "Investigate",
     "title": "Vì sao hủy đơn mà hạn mức chưa được trả lại",
-    "prompt": "Khách từng mua 4 trong hạn mức 5. Đơn mua 4 vừa bị hủy nhưng trang vẫn báo không thể mua 2. Kiểm tra nào phân biệt lỗi tính tổng trong DB với cache lịch sử chưa được xóa?",
+    "prompt": "Khách đã mua 4 sản phẩm trong hạn mức 5. Đơn đó vừa bị hủy, nhưng trang vẫn báo khách không thể mua thêm 2. Kiểm tra gì để phân biệt DB tính nhầm số lượng đã mua và ứng dụng vẫn dùng lịch sử cũ trong cache?",
     "options": [
       "Kiểm tra người dùng đã đổi mật khẩu chưa.",
       "Xóa toàn bộ cache rồi kết luận nguyên nhân.",
@@ -1709,8 +1709,8 @@ bank.push(...[
   {
     "id": 118,
     "group": "Investigate",
-    "title": "Cấu hình đã lưu mà chỉ một instance dùng giá trị mới",
-    "prompt": "Quản trị viên đổi thứ tự sản phẩm của công ty A. Một trong ba instance vẫn dùng giá trị cũ. Cần đối chiếu gì để tìm nguyên nhân?",
+    "title": "Một instance vẫn dùng thứ tự sắp xếp cũ",
+    "prompt": "Sau khi quản trị viên đổi cách sắp xếp sản phẩm của công ty A, trang do một trong ba instance phục vụ vẫn hiển thị thứ tự cũ. Cần đối chiếu thông tin gì để tìm nguyên nhân?",
     "options": [
       "Giá trị đã lưu của A và log nhận thông báo, nạp lại cấu hình của từng instance.",
       "Tổng số ảnh trên trang chủ.",
@@ -1723,8 +1723,8 @@ bank.push(...[
   {
     "id": 119,
     "group": "Design",
-    "title": "Tách cache thông tin và cache tồn kho",
-    "prompt": "Tên, ảnh và mô tả sản phẩm ít đổi. Số còn bán đổi sau mỗi giao dịch. Mỗi lần cập nhật tồn hiện phải dựng lại cả dữ liệu chi tiết. Thiết kế nào giảm việc lặp và vẫn hiển thị tồn mới?",
+    "title": "Lưu riêng thông tin sản phẩm và số lượng còn hàng",
+    "prompt": "Tên, ảnh và mô tả sản phẩm ít thay đổi, còn số lượng có thể bán thay đổi sau mỗi giao dịch. Hiện mỗi lần số lượng đổi, ứng dụng phải tạo lại toàn bộ dữ liệu cho trang chi tiết. Nên tổ chức dữ liệu thế nào để giảm việc làm lại và vẫn hiển thị số lượng mới?",
     "options": [
       "Chỉ cache dữ liệu chi tiết trong một bản chung với hạn dài.",
       "Cache thông tin và ảnh riêng, làm mới snapshot tồn theo mã sản phẩm và ghép khi đọc.",
@@ -1737,8 +1737,8 @@ bank.push(...[
   {
     "id": 120,
     "group": "Design",
-    "title": "Giới hạn thời gian dùng cache đã lỗi thời",
-    "prompt": "Cache tại mỗi instance gia hạn mỗi lần đọc. Instance bị mất một thông báo xóa qua Redis, nhưng bản ghi đó liên tục được đọc. Cơ chế nào giới hạn độ cũ ngay cả khi thông báo bị mất?",
+    "title": "Giới hạn thời gian sử dụng dữ liệu cũ trong cache",
+    "prompt": "Mỗi lần đọc một mục cache, instance lại kéo dài thời hạn của mục đó. Một instance bỏ lỡ thông báo xóa cache qua Redis, và mục cần xóa vẫn liên tục được đọc. Làm sao giới hạn thời gian instance có thể tiếp tục dùng dữ liệu cũ?",
     "options": [
       "Gia hạn thêm mỗi khi có lỗi kết nối.",
       "Chỉ gửi thông báo ở mức ưu tiên cao.",
@@ -1752,7 +1752,7 @@ bank.push(...[
     "id": 121,
     "group": "Design",
     "title": "Tách thay đổi nhỏ giữa các đơn vị khỏi hạ tầng chung",
-    "prompt": "Các câu lạc bộ dùng chung mã ứng dụng nhưng khác cách sắp sản phẩm. Thay đổi thứ tự của một câu lạc bộ phải được quản trị và có giá trị mặc định. Thiết kế nào dễ vận hành?",
+    "prompt": "Các câu lạc bộ dùng chung ứng dụng nhưng cần cách sắp xếp sản phẩm riêng. Quản trị viên phải đổi được cách sắp xếp của từng câu lạc bộ. Khi chưa có cấu hình riêng, ứng dụng dùng cách mặc định. Nên tổ chức cấu hình thế nào?",
     "options": [
       "Dùng cùng một thứ tự cấu hình toàn hệ thống.",
       "Tạo một bản triển khai riêng cho mỗi câu lạc bộ.",
@@ -1765,8 +1765,8 @@ bank.push(...[
   {
     "id": 122,
     "group": "Design",
-    "title": "Bật đường đọc sản phẩm mới theo từng cửa hàng",
-    "prompt": "Đường đọc mới cần procedure đã được cài và trả dữ liệu tương thích với template. Muốn bắt đầu với một cửa hàng và quay lại nhanh nếu có lỗi. Kế hoạch nào phù hợp?",
+    "title": "Triển khai cách lấy dữ liệu mới theo từng cửa hàng",
+    "prompt": "Cách lấy dữ liệu mới dùng một stored procedure. DB cần có procedure đó và kết quả trả về phải đúng định dạng mà giao diện cần. Nhóm muốn thử ở một cửa hàng trước và có thể chuyển nhanh về cách lấy dữ liệu cũ nếu gặp lỗi. Nên triển khai theo kế hoạch nào?",
     "options": [
       "Triển khai procedure và code tương thích trước, thử ở một cửa hàng bằng cờ cấu hình, theo dõi và tắt cờ nếu cần.",
       "Bật cờ cho mọi cửa hàng rồi mới cài procedure.",
@@ -1780,7 +1780,7 @@ bank.push(...[
     "id": 123,
     "group": "Design",
     "title": "Chuyển traffic sang bộ container mới",
-    "prompt": "Hệ thống có hai nhóm container sau bộ cân bằng tải. Mục tiêu là đưa bản mới lên mà người dùng đang tải trang ít bị gián đoạn. Nên sắp thứ tự nào?",
+    "prompt": "Hệ thống có hai nhóm container sau bộ cân bằng tải. Nên đưa nhóm chạy bản mới vào phục vụ và rút nhóm chạy bản cũ theo thứ tự nào để giảm gián đoạn cho những người đang tải trang?",
     "options": [
       "Dừng nhóm cũ để giải phóng tài nguyên rồi mới khởi động nhóm mới.",
       "Khởi động nhóm mới, chờ sẵn sàng, chuyển traffic và cho request đang chạy ở nhóm cũ kết thúc trước khi dừng.",
@@ -1793,8 +1793,8 @@ bank.push(...[
   {
     "id": 124,
     "group": "Design",
-    "title": "Cache chi tiết khi bản cũ và mới dùng định dạng khác",
-    "prompt": "Trong lúc phát hành, hai phiên bản cùng đọc Redis. Phiên bản mới đổi cấu trúc payload không tương thích và có thể phải rollback. Cách tổ chức khóa nào giữ được cả hai luồng?",
+    "title": "Hai phiên bản dùng Redis với định dạng dữ liệu khác nhau",
+    "prompt": "Hai phiên bản ứng dụng cùng đọc Redis trong lúc triển khai. Bản mới dùng định dạng dữ liệu mà bản cũ không đọc được. Nên đặt khóa cache thế nào để cả hai phiên bản vẫn hoạt động và có thể quay về bản cũ nếu cần?",
     "options": [
       "Ghi định dạng mới vào mọi khóa cũ sau lần đọc đầu tiên.",
       "Xóa cả Redis mỗi lần một instance mới khởi động.",
@@ -1807,8 +1807,8 @@ bank.push(...[
   {
     "id": 125,
     "group": "Design",
-    "title": "Làm mới tồn sau mua mà không phụ thuộc request",
-    "prompt": "Sau khi commit đơn, trang cảm ơn cần trả nhanh. Làm mới tồn hiển thị có thể chạy nền. Worker không có HttpContext của khách. Dữ liệu tối thiểu nào nên chuyển cho tác vụ?",
+    "title": "Cập nhật số lượng còn hàng sau khi đặt hàng",
+    "prompt": "Sau khi giao dịch tạo đơn được lưu thành công, API cần trả trang cảm ơn nhanh. Việc cập nhật số lượng còn hàng trên trang sản phẩm có thể giao cho worker. Worker không có HttpContext của request đặt hàng. Cần gửi kèm những dữ liệu tối thiểu nào để worker thực hiện việc này?",
     "options": [
       "Toàn bộ HttpContext và controller của request.",
       "Chỉ HTML của trang cảm ơn.",
@@ -1821,8 +1821,8 @@ bank.push(...[
   {
     "id": 126,
     "group": "Design",
-    "title": "Ngăn hai đơn cùng vượt hạn mức lịch sử mua",
-    "prompt": "Khách đã mua 4, hạn mức là 5. Hai yêu cầu trên hai instance đều định mua thêm 1. Chọn cách đảm bảo chỉ một đơn qua kiểm tra.",
+    "title": "Hai request cùng mua phần còn lại của hạn mức",
+    "prompt": "Khách đã mua 4 sản phẩm trong hạn mức 5. Hai request đến hai instance, mỗi request muốn mua thêm 1. Chọn cách bảo đảm chỉ một đơn được chấp nhận.",
     "options": [
       "Trong DB, khóa theo công ty và tài khoản, kiểm kết quả lấy khóa rồi kiểm hạn mức và ghi đơn trong cùng giao dịch.",
       "Khóa bộ nhớ cục bộ trên từng instance và kiểm cache.",
@@ -1836,7 +1836,7 @@ bank.push(...[
     "id": 127,
     "group": "API",
     "title": "Phân biệt tìm kiếm nhanh và dữ liệu chi tiết",
-    "prompt": "Ô tìm sản phẩm chỉ hiện tên, mã SKU và ID. Trang chi tiết riêng cần giá, hình, biến thể và quyền. Hợp đồng đọc nào giảm chi phí cho tìm kiếm?",
+    "prompt": "Ô tìm kiếm chỉ hiển thị tên, SKU và ID. Trang chi tiết cần thêm giá, ảnh, biến thể và quyền. Nên thiết kế phản hồi API thế nào để việc tìm kiếm không phải tải cả dữ liệu của trang chi tiết?",
     "options": [
       "Mỗi ký tự nhập sẽ tải đầy đủ mọi trang chi tiết.",
       "Trả DTO gọn có danh sách giới hạn cho autocomplete, chỉ gọi dữ liệu chi tiết khi người dùng chọn kết quả.",
@@ -1850,7 +1850,7 @@ bank.push(...[
     "id": 128,
     "group": "API",
     "title": "Thông báo giỏ hàng vượt hạn mức ở dòng cụ thể",
-    "prompt": "API xác định sản phẩm 17 và 21 vượt hạn mức. Giao diện cần đánh dấu tất cả dòng chứa hai mã này và hiển thị thông báo theo ngôn ngữ người dùng.\n\nPhản hồi cần có thông tin nào cho mỗi sản phẩm vi phạm?",
+    "prompt": "API xác định hai sản phẩm có mã 17 và 21 vượt hạn mức. Giao diện phải đánh dấu mọi dòng trong giỏ chứa một trong hai mã sản phẩm này và hiển thị thông báo theo ngôn ngữ của khách.\n\nPhản hồi cần có thông tin gì cho mỗi sản phẩm vi phạm?",
     "options": [
       "Chỉ một câu thông báo tiếng Việt.",
       "Chỉ số lượng dòng vi phạm là 2.",
@@ -1863,8 +1863,8 @@ bank.push(...[
   {
     "id": 129,
     "group": "API",
-    "title": "Đọc chi tiết sản phẩm chưa được phép mua",
-    "prompt": "Danh mục đã lọc sản phẩm theo loại thành viên. Client vẫn có thể tự gọi endpoint chi tiết với một ID. Quyền xem chi tiết áp dụng cùng quy tắc thành viên. Endpoint cần kiểm gì?",
+    "title": "Kiểm tra quyền xem chi tiết sản phẩm",
+    "prompt": "Danh mục đã lọc sản phẩm theo loại thành viên. Người dùng vẫn có thể gửi thẳng request xem chi tiết bằng ID, kể cả khi sản phẩm không xuất hiện trong danh mục của họ. Nếu trang chi tiết áp dụng cùng quy tắc, endpoint cần kiểm tra quyền gì?",
     "options": [
       "Chỉ kiểm URL có định dạng đúng.",
       "Tin rằng sản phẩm ẩn ở danh mục sẽ không bao giờ được gọi trực tiếp.",
@@ -1878,7 +1878,7 @@ bank.push(...[
     "id": 130,
     "group": "API",
     "title": "Thêm dữ liệu tùy chọn cho trang chi tiết cũ",
-    "prompt": "Trang mới cần biến thể của sản phẩm con. Client cũ đọc mảng items hiện có và bỏ qua trường lạ. Làm sao gửi thêm biến thể mà các item cũ vẫn đọc được?",
+    "prompt": "Trang mới cần thông tin biến thể của sản phẩm con. Client cũ đọc mảng items và bỏ qua các trường nó chưa biết. Nên bổ sung dữ liệu biến thể thế nào để client cũ vẫn đọc được các mục hiện có?",
     "options": [
       "Thêm mảng variants tùy chọn trong từng item và giữ các trường hiện có với cùng kiểu, cùng ý nghĩa.",
       "Đổi items thành object có khóa theo ID.",
@@ -1891,8 +1891,8 @@ bank.push(...[
   {
     "id": 131,
     "group": "API",
-    "title": "Chọn tín hiệu máy đọc khi cache mất kết nối",
-    "prompt": "Endpoint riêng dùng để giám sát Redis. Bộ giám sát chỉ phân biệt thành công và thất bại bằng HTTP status. Khi cache mất kết nối, endpoint trả 200 với body ghi lỗi. Nên cải thiện thế nào?",
+    "title": "Báo lỗi qua HTTP khi Redis mất kết nối",
+    "prompt": "Công cụ giám sát gọi một endpoint để kiểm tra kết nối Redis và chỉ dựa vào mã HTTP để nhận biết thành công hay thất bại. Khi Redis mất kết nối, endpoint vẫn trả 200 và chỉ ghi lỗi trong nội dung phản hồi. Cần đổi phản hồi thế nào?",
     "options": [
       "Đổi chữ trong body thành màu đỏ.",
       "Trả status không thành công, chẳng hạn 503, kèm nội dung chẩn đoán gọn.",
@@ -1905,8 +1905,8 @@ bank.push(...[
   {
     "id": 132,
     "group": "API",
-    "title": "Báo đúng ý nghĩa của tồn hiển thị",
-    "prompt": "Trang chi tiết dùng snapshot tồn có thể trễ. Khách đang xem còn 1 nhưng giao dịch khác có thể mua trước. API nên mô tả trường Available và hành vi đặt mua thế nào?",
+    "title": "Ý nghĩa của số lượng còn hàng trên trang",
+    "prompt": "Số lượng còn hàng trên trang có thể cập nhật chậm hơn DB. Khách thấy còn 1 sản phẩm, nhưng người khác có thể mua trước. API nên mô tả ý nghĩa của trường Available và cách xử lý khi khách đặt mua thế nào?",
     "options": [
       "Available là số lượng được giữ riêng cho mọi người đang xem.",
       "Khi Available dương, client có thể bỏ kiểm tra lúc đặt.",
@@ -1920,7 +1920,7 @@ bank.push(...[
     "id": 133,
     "group": "API",
     "title": "Xem giá vận chuyển theo từng lựa chọn",
-    "prompt": "Khách có quyền miễn phí vận chuyển với tùy chọn có cước dương. Trang chọn phương thức tải cả Nhận tại cửa hàng giá 0 và Giao tiêu chuẩn giá 8. API đang dùng cước của tùy chọn được chọn để tính cho mọi tùy chọn. Nên đổi gì?",
+    "prompt": "Khách được miễn cước với phương thức có phí lớn hơn 0. Trang hiển thị hai phương thức: nhận tại cửa hàng có phí 0 và giao tiêu chuẩn có phí 8. Hiện API lấy mức phí của phương thức khách đang chọn để xét ưu đãi cho cả hai. Cần đổi cách xét ưu đãi thế nào?",
     "options": [
       "Chỉ tính lại sau khi hoàn tất thanh toán.",
       "Dùng 8 làm cước cho mọi tùy chọn.",
@@ -1933,8 +1933,8 @@ bank.push(...[
   {
     "id": 134,
     "group": "API",
-    "title": "Chọn tập sản phẩm cần kiểm khi sửa một dòng giỏ",
-    "prompt": "Giỏ có sản phẩm 17 và 21. Người dùng tăng số lượng của sản phẩm 17. API sửa giỏ chỉ cần kiểm hạn mức của 17, còn bước checkout sẽ kiểm toàn bộ giỏ. Mã 17 có thể nằm trên nhiều dòng do khác tùy chọn đóng gói. Dữ liệu nào nên dùng để kiểm lần sửa này?",
+    "title": "Kiểm hạn mức khi sửa một dòng giỏ hàng",
+    "prompt": "Giỏ có sản phẩm 17 và 21. Khi khách tăng số lượng của sản phẩm 17, API sửa giỏ chỉ kiểm hạn mức của sản phẩm đó. Bước đặt hàng sẽ kiểm cả giỏ. Sản phẩm 17 có thể nằm trên nhiều dòng do có nhiều lựa chọn đóng gói. Nên lấy số lượng nào trong giỏ để kiểm hạn mức cho lần sửa này?",
     "options": [
       "Tổng số lượng của sản phẩm 17 trên mọi dòng sau lần sửa.",
       "Chỉ số lượng mới trên dòng vừa sửa.",
@@ -1947,8 +1947,8 @@ bank.push(...[
   {
     "id": 135,
     "group": "SQL/EF Core",
-    "title": "Gom nhiều tập kết quả để tránh nhân dòng",
-    "prompt": "Một sản phẩm có 4 ảnh và 3 mức giá độc lập. Nối cả hai bảng trong một SELECT tạo 12 dòng.\n\nCần đọc đủ ảnh và giá trong một lượt gọi DB. Cách nào tránh nhân số dòng?",
+    "title": "Lấy nhiều tập kết quả mà không lặp dữ liệu",
+    "prompt": "Một sản phẩm có 4 ảnh và 3 mức giá độc lập. Nối cả hai bảng trong một SELECT tạo 12 dòng.\n\nỨng dụng cần lấy đủ ảnh và giá trong một lần gọi DB. Làm sao tránh việc mỗi ảnh bị lặp lại cho từng mức giá?",
     "options": [
       "Dùng TOP 4 trên JOIN để còn tối đa bốn dòng.",
       "Trả từng tập ảnh và giá bằng các SELECT riêng trong cùng procedure, rồi ghép theo ProductID.",
@@ -1962,7 +1962,7 @@ bank.push(...[
     "id": 136,
     "group": "SQL/EF Core",
     "title": "Lựa chọn điều kiện JOIN cho dữ liệu nhiều công ty",
-    "prompt": "Product, ProductPrice đều có CompanyID. Mã sản phẩm chỉ duy nhất trong mỗi công ty. Để đọc giá của công ty 3 cho sản phẩm 17, cần ràng buộc khóa thế nào?",
+    "prompt": "Hai bảng Product và ProductPrice đều có CompanyID. Mã sản phẩm chỉ duy nhất trong phạm vi một công ty. Khi lấy giá của sản phẩm 17 cho công ty 3, cần nối và lọc theo những cột nào để không lấy nhầm giá của công ty khác?",
     "options": [
       "JOIN theo ProductID và lọc p.ID = 17, không cần CompanyID.",
       "Chỉ JOIN theo CompanyID.",
@@ -1975,8 +1975,8 @@ bank.push(...[
   {
     "id": 137,
     "group": "SQL/EF Core",
-    "title": "Đếm đúng số đã mua khi chưa có lịch sử",
-    "prompt": "Truy vấn cộng SUM(Quantity) của các đơn chưa hủy cho một tài khoản. Không có dòng lịch sử khớp. Cần kiểm Purchased + Requested > SellLimit. Biểu thức Purchased nào giữ đúng kết quả?",
+    "title": "Tính số lượng đã mua khi chưa có lịch sử",
+    "prompt": "Truy vấn dùng SUM(Quantity) để tính số lượng đã mua trong các đơn chưa hủy của một tài khoản. Nếu không có đơn nào phù hợp, nên dùng biểu thức SQL nào cho Purchased để phép so sánh Purchased + Requested > SellLimit vẫn cho kết quả đúng?",
     "options": [
       "SUM(Quantity) + 0",
       "COUNT(Quantity) để thay cho tổng số lượng",
@@ -1989,8 +1989,8 @@ bank.push(...[
   {
     "id": 138,
     "group": "SQL/EF Core",
-    "title": "Loại lỗi đếm thiếu do đọc giao dịch chưa commit",
-    "prompt": "SQL kiểm hạn mua từ lịch sử đơn với NOLOCK. Một giao dịch khác vừa hủy đơn nhưng chưa commit; sau đó hủy đơn thất bại và rollback. Yêu cầu là chỉ tính lịch sử đã commit. Sửa ở đâu?",
+    "title": "Chỉ tính lịch sử mua đã được lưu thành công",
+    "prompt": "Truy vấn kiểm tra hạn mua đang đọc lịch sử đơn bằng NOLOCK. Một giao dịch khác đánh dấu đơn là đã hủy nhưng chưa commit. Sau đó giao dịch lỗi và DB hoàn tác thay đổi. Cần sửa truy vấn ở đâu để chỉ tính lịch sử đã commit?",
     "options": [
       "Bỏ NOLOCK khỏi luồng kiểm lịch sử và chọn mức cô lập đọc dữ liệu đã commit, phù hợp với giao dịch đặt đơn.",
       "Giữ NOLOCK rồi thêm DISTINCT.",
@@ -2004,7 +2004,7 @@ bank.push(...[
     "id": 139,
     "group": "SQL/EF Core",
     "title": "Đo chi phí trước khi thêm index cho kiểm hạn mua",
-    "prompt": "Procedure kiểm một tài khoản và 20 sản phẩm. Nghi vấn SQL phải đọc quá nhiều dòng lịch sử. Dữ liệu nào cần lấy để biết bảng nào đọc nhiều và số dòng ước lượng có sai không?",
+    "prompt": "Stored procedure kiểm hạn mua cho một tài khoản với 20 sản phẩm. Nhóm nghi truy vấn đọc quá nhiều dữ liệu lịch sử. Cần thu thập gì để biết bảng nào bị đọc nhiều và số dòng SQL Server ước lượng có sát số dòng thực tế không?",
     "options": [
       "Chỉ xem độ dài file procedure.",
       "Lấy actual execution plan cùng số logical reads trên đầu vào đại diện.",
@@ -2018,7 +2018,7 @@ bank.push(...[
     "id": 140,
     "group": "SQL/EF Core",
     "title": "Đưa danh sách mã sản phẩm vào một lần gọi SQL",
-    "prompt": "Một lần kiểm giỏ có thể gửi hàng chục mã sản phẩm và số lượng. Muốn kiểm theo lô với một câu lệnh cố định, không tự nối chuỗi SQL từ giỏ. Với procedure đã đọc được JSON, nên truyền dữ liệu thế nào?",
+    "prompt": "Một lần kiểm giỏ có thể gửi hàng chục cặp mã sản phẩm và số lượng. Cần gửi cả lô bằng một câu lệnh cố định, không ghép chuỗi SQL từ dữ liệu giỏ. Stored procedure đã biết cách đọc JSON. Nên truyền dữ liệu vào thế nào?",
     "options": [
       "Ghép các dòng giỏ thành các mệnh đề OR rồi nối vào SQL.",
       "Gọi procedure riêng cho từng dòng giỏ.",
@@ -2032,7 +2032,7 @@ bank.push(...[
     "id": 141,
     "group": "Debug",
     "title": "Ghép dữ liệu theo khóa mà không quét lại cả danh sách",
-    "prompt": "Một procedure trả sẵn 500 sản phẩm con và 2.000 ảnh. C# hiện quét toàn bộ 2.000 ảnh cho mỗi sản phẩm để ghép theo ProductID. Cách nào giảm công việc mà giữ đầy đủ ảnh?",
+    "prompt": "Stored procedure trả về 500 sản phẩm con và 2.000 ảnh. Mã C# hiện quét lại cả 2.000 ảnh cho mỗi sản phẩm để ghép theo ProductID. Nên tổ chức dữ liệu ảnh thế nào để giảm số lần tìm mà mỗi sản phẩm vẫn nhận đủ ảnh?",
     "options": [
       "Sắp ảnh theo tên rồi vẫn quét đủ danh sách cho từng sản phẩm.",
       "Giữ một ảnh cuối cùng cho mỗi sản phẩm trong dictionary.",
@@ -2046,7 +2046,7 @@ bank.push(...[
     "id": 142,
     "group": "SQL/EF Core",
     "title": "Giữ nhóm OR khi thêm điều kiện công ty",
-    "prompt": "Bộ lọc cần lấy sản phẩm của công ty 3 và khớp một trong hai điều kiện: tên hoặc SKU. Dùng cấu trúc SQL nào để điều kiện công ty áp dụng cho cả hai?",
+    "prompt": "Sản phẩm phải thuộc công ty 3. Trong các sản phẩm của công ty đó, cần lấy sản phẩm có tên hoặc SKU khớp từ khóa. Điều kiện WHERE nào áp dụng đúng cả hai yêu cầu?",
     "options": [
       "CompanyID = @company AND (Title LIKE @term OR Sku = @sku)",
       "CompanyID = @company AND Title LIKE @term OR Sku = @sku",
@@ -2059,8 +2059,8 @@ bank.push(...[
   {
     "id": 143,
     "group": "Testing",
-    "title": "So sánh đường chi tiết có cache với đọc DB",
-    "prompt": "Đường cache và DB phải dựng cùng thông tin cho gói chứa sản phẩm con có biến thể riêng. Dữ liệu test nào đủ bắt lỗi cache bỏ ảnh của biến thể con?",
+    "title": "So sánh dữ liệu chi tiết từ cache và DB",
+    "prompt": "Trang chi tiết phải hiển thị cùng dữ liệu dù lấy từ cache hay DB. Với gói chứa sản phẩm con có biến thể riêng, cần tạo dữ liệu test thế nào để phát hiện trang lấy từ cache bị thiếu ảnh của biến thể con?",
     "options": [
       "Chỉ kiểm một sản phẩm đơn, không có ảnh.",
       "Tạo gói có biến thể con với ảnh đặc trưng. Đọc cả hai đường và đối chiếu ảnh, biến thể và liên kết cha con.",
@@ -2073,8 +2073,8 @@ bank.push(...[
   {
     "id": 144,
     "group": "Testing",
-    "title": "Kiểm bộ đọc cũ khi cài procedure mới",
-    "prompt": "Ứng dụng cũ lấy giá từ tập kết quả thứ hai. Trong quá trình phát hành, app cũ có thể gọi procedure mới. Chọn hai việc trong một ca kiểm tương thích để phát hiện bảng giá bị đổi vị trí hoặc kiểu cột.",
+    "title": "Kiểm tra mã đọc cũ với stored procedure mới",
+    "prompt": "Ứng dụng cũ đọc giá từ tập kết quả thứ hai. Trong lúc triển khai, ứng dụng cũ có thể gọi stored procedure mới. Chọn hai việc cần làm trong một bài test để phát hiện tập kết quả giá bị đổi vị trí hoặc một cột giá bị đổi kiểu.",
     "options": [
       "Chỉ kiểm tên procedure không đổi.",
       "Gọi procedure mới trên DB thử bằng bộ đọc của ứng dụng cũ.",
@@ -2087,8 +2087,8 @@ bank.push(...[
   {
     "id": 145,
     "group": "Testing",
-    "title": "Kiểm hai yêu cầu cùng dùng một lượt tải danh mục",
-    "prompt": "Mục tiêu là kiểm hai request cùng công ty chỉ phát một lần tải danh mục gốc trong một instance. Làm sao buộc hai request thật sự chồng thời gian?",
+    "title": "Kiểm tra hai request dùng chung một lần tải danh mục",
+    "prompt": "Bài test cần xác nhận hai request của cùng công ty chỉ khiến một instance tải danh mục gốc một lần. Làm sao để request thứ hai vào lúc lần tải do request đầu tiên bắt đầu vẫn chưa xong?",
     "options": [
       "Dùng Sleep ngẫu nhiên trước mỗi request.",
       "Chạy tuần tự và kiểm tổng một lần.",
@@ -2102,7 +2102,7 @@ bank.push(...[
     "id": 146,
     "group": "Testing",
     "title": "Kiểm cache dùng lại đúng phạm vi thành viên",
-    "prompt": "Hai thành viên cùng công ty nhưng chỉ nhóm A được xem giá ưu đãi. Cả hai dùng chung dữ liệu sản phẩm gốc. Muốn bắt lỗi cache lưu kết quả đã lọc của A rồi trả cho B. Ca nào phù hợp?",
+    "prompt": "Hai thành viên cùng công ty dùng chung dữ liệu sản phẩm gốc, nhưng chỉ nhóm A được xem giá ưu đãi. Cần bài test nào để phát hiện lỗi cache lưu kết quả dành cho A rồi trả luôn kết quả đó cho B?",
     "options": [
       "Cho A làm nóng cache trước, gọi lại với B trên cùng cache và kiểm B không nhận giá ưu đãi.",
       "Tắt cache cho cả hai request rồi so giá.",
@@ -2115,8 +2115,8 @@ bank.push(...[
   {
     "id": 147,
     "group": "Testing",
-    "title": "Diễn tập chuyển traffic khi checkout còn đang chạy",
-    "prompt": "Mục tiêu là xác nhận việc rút instance cũ không cắt ngang request checkout đang xử lý. Thử thế nào trên môi trường mô phỏng cân bằng tải?",
+    "title": "Bảo vệ request đang xử lý khi rút instance cũ",
+    "prompt": "Cần thử thế nào trên môi trường mô phỏng bộ cân bằng tải để xác nhận request đặt hàng đang xử lý vẫn hoàn tất khi instance cũ được rút khỏi nhóm phục vụ?",
     "options": [
       "Chỉ kiểm cả hai instance có cùng phiên bản Docker.",
       "Bắt đầu một checkout có điểm chờ, chuyển traffic, xác nhận request đó hoàn tất và request mới vào nhóm mới.",
@@ -2129,8 +2129,8 @@ bank.push(...[
   {
     "id": 148,
     "group": "Testing",
-    "title": "Giữ luồng đọc khi Redis trả lỗi",
-    "prompt": "Cache chi tiết là tùy chọn. SQL vẫn phục vụ được khi Redis lỗi. Kịch bản nào kiểm cả kết quả khách nhận lẫn chi phí số lượt tải fallback?",
+    "title": "Kiểm tra trang chi tiết khi Redis lỗi",
+    "prompt": "Khi Redis không hoạt động, trang chi tiết vẫn lấy được dữ liệu từ SQL. Bài test nào kiểm tra cả dữ liệu người dùng nhận được và số lần ứng dụng phải tải lại dữ liệu từ SQL?",
     "options": [
       "Cho Redis trống và SQL cũng báo lỗi rồi chỉ kiểm log.",
       "Bật Redis và kiểm lần gọi thành công bình thường.",
@@ -2144,7 +2144,7 @@ bank.push(...[
     "id": 149,
     "group": "Testing",
     "title": "Miễn phí vận chuyển khi so hai tùy chọn",
-    "prompt": "Khách đủ điều kiện miễn cước. Nhận tại cửa hàng vốn có phí 0, giao tiêu chuẩn có phí 8. Chỉ áp voucher vận chuyển cho phương thức có phí dương. Test nào bắt lỗi gán voucher cho cả hai?",
+    "prompt": "Khách đủ điều kiện miễn cước. Nhận tại cửa hàng vốn có phí 0, còn giao tiêu chuẩn có phí 8. Chỉ phương thức có phí lớn hơn 0 mới được áp dụng voucher. Bài test nào phát hiện được lỗi gán voucher cho cả hai phương thức?",
     "options": [
       "Chỉ kiểm tổng phí cuối cùng của cả hai đều bằng 0.",
       "Chỉ kiểm phương thức nhận tại cửa hàng xuất hiện.",
@@ -2158,7 +2158,7 @@ bank.push(...[
     "id": 150,
     "group": "Testing",
     "title": "Giữ đơn hợp lệ và bỏ cả hai tên trạng thái hủy",
-    "prompt": "Lịch sử có ba đơn cùng sản phẩm: Paid mua 2, Cancel mua 3 và Cancelled mua 4. Quy tắc chỉ cộng đơn chưa hủy. Ca kiểm nào bắt lỗi chỉ loại một trong hai cách ghi hủy?",
+    "prompt": "Lịch sử có ba đơn của cùng một sản phẩm: Paid mua 2, Cancel mua 3 và Cancelled mua 4. Cancel và Cancelled đều có nghĩa là đơn đã hủy. Bài test nào phát hiện truy vấn chỉ loại một trong hai trạng thái đã hủy?",
     "options": [
       "Đưa đủ ba đơn vào DB thử và xác nhận tổng đã mua bằng 2.",
       "Chỉ đưa đơn Paid và xác nhận tổng là 2.",
@@ -2186,7 +2186,7 @@ bank.push(...[
     "id": 152,
     "group": "Debug",
     "title": "Vì sao chờ Task.Result có thể làm treo cửa sổ?",
-    "prompt": "Một ứng dụng desktop có luồng UI. Handler gọi LoadAsync().Result. Bên trong, await gặp I/O chưa xong và phần tiếp theo được lên lịch về luồng UI. Vì sao UI có thể đứng mãi?",
+    "prompt": "Ứng dụng desktop có một luồng giao diện. Đoạn xử lý sự kiện trên luồng đó gọi LoadAsync().Result. Bên trong LoadAsync(), await phải chờ I/O. Khi I/O xong, phần mã sau await được lên lịch chạy lại trên luồng giao diện. Vì sao giao diện có thể bị treo?",
     "options": [
       "I/O không thể chạy nếu ứng dụng có cửa sổ.",
       "Luồng UI bị Result chặn, còn phần tiếp theo cần chính luồng đó để hoàn tất Task.",
@@ -2213,8 +2213,8 @@ bank.push(...[
   {
     "id": 154,
     "group": "Debug",
-    "title": "Chỉ trả suất sau khi lấy thành công",
-    "prompt": "SemaphoreSlim giới hạn bốn tác vụ chạy đồng thời. WaitAsync(token) bị hủy trước khi lấy suất, nhưng khối finally vẫn gọi Release().\n\nNên bố trí đoạn chờ và khối try/finally thế nào?",
+    "title": "Xử lý khi thao tác chờ quyền chạy bị hủy",
+    "prompt": "SemaphoreSlim cho tối đa bốn tác vụ chạy cùng lúc. WaitAsync(token) bị hủy khi tác vụ vẫn đang chờ, nhưng khối finally vẫn gọi Release().\n\nNên đặt WaitAsync và khối try/finally thế nào?",
     "options": [
       "Đổi WaitAsync thành Sleep.",
       "Gọi Release hai lần để bù thao tác chờ.",
@@ -2228,7 +2228,7 @@ bank.push(...[
     "id": 155,
     "group": "Debug",
     "title": "ConcurrentDictionary vẫn chạy hàm tải hai lần",
-    "prompt": "Hai request cùng gọi GetOrAdd(k, factory) khi khóa k chưa có. factory trực tiếp bắt đầu gọi DB. Cả hai lần tải có thể bắt đầu dù chỉ một giá trị được lưu. Cách nào gộp đúng trong một tiến trình?",
+    "prompt": "Hai request cùng gọi GetOrAdd(k, factory) khi khóa k chưa có. Mỗi lần factory chạy, nó bắt đầu một truy vấn DB. Cả hai truy vấn có thể bắt đầu dù chỉ một giá trị được lưu. Làm sao để hai request trong cùng tiến trình chờ chung một lần tải?",
     "options": [
       "Lưu Lazy<Task<T>> và chỉ đọc Value của Lazy mà GetOrAdd trả về.",
       "Giữ factory cũ vì GetOrAdd bảo đảm factory chỉ chạy một lần.",
@@ -2241,8 +2241,8 @@ bank.push(...[
   {
     "id": 156,
     "group": "Debug",
-    "title": "Producer báo đã nhận việc dù hàng đợi đầy",
-    "prompt": "Một bounded Channel dùng FullMode.Wait, nhưng producer gọi TryWrite. Hàng đợi đang đầy. Điều gì xảy ra ở lời gọi đó?",
+    "title": "Thêm việc vào hàng đợi đã đầy",
+    "prompt": "Hàng đợi Channel có giới hạn sức chứa và đang đầy. FullMode được đặt là Wait, nhưng đoạn mã đưa dữ liệu vào hàng đợi dùng TryWrite. TryWrite trả về gì và phần tử mới có vào hàng đợi không?",
     "options": [
       "Chặn thread đến khi có chỗ.",
       "TryWrite trả false ngay và job chưa vào hàng đợi.",
@@ -2256,7 +2256,7 @@ bank.push(...[
     "id": 157,
     "group": "Debug",
     "title": "Ghi đồng thời làm mất phần tử kết quả",
-    "prompt": "Tám task cùng gọi Add trên một List<Result>. Kết quả đôi lúc thiếu. Thứ tự đầu ra không quan trọng. Cách nào tránh ghi chung mà vẫn cho các task chạy đồng thời?",
+    "prompt": "Tám task cùng gọi Add trên một List<Result>. Đôi lúc danh sách bị thiếu kết quả. Thứ tự đầu ra không quan trọng. Cần làm gì để các task vẫn chạy đồng thời mà không cùng ghi vào một danh sách?",
     "options": [
       "Đặt biến List thành readonly.",
       "Thêm await Task.Yield trước mỗi Add.",
@@ -2270,7 +2270,7 @@ bank.push(...[
     "id": 158,
     "group": "Debug",
     "title": "Hai lần lấy khóa ngược thứ tự",
-    "prompt": "Luồng A giữ khóa X rồi chờ Y. Luồng B giữ Y rồi chờ X. Cả hai cần hai khóa để cập nhật. Cách nào loại vòng chờ trong tình huống này?",
+    "prompt": "Luồng A giữ khóa X rồi chờ Y. Luồng B giữ khóa Y rồi chờ X. Cả hai cần giữ cả hai khóa để cập nhật. Nên tổ chức việc lấy khóa thế nào để hai luồng không chờ lẫn nhau?",
     "options": [
       "Đổi tên cả hai khóa thành cùng tên biến ở mỗi hàm.",
       "Giảm số log bên trong khóa.",
@@ -2284,7 +2284,7 @@ bank.push(...[
     "id": 159,
     "group": "Debug",
     "title": "Hủy một request làm hỏng lượt tải dùng chung",
-    "prompt": "Ba request cùng chờ một Task tải dữ liệu. Task nhận token của request đầu tiên. Request đầu ngắt kết nối, hai request còn lại vẫn cần dữ liệu. Cách tách phạm vi hủy nào phù hợp?",
+    "prompt": "Ba request đang chờ chung một Task tải dữ liệu. Task dùng token của request đầu tiên. Khi client đầu tiên ngắt kết nối, hai request còn lại vẫn cần kết quả. Nên dùng token hủy thế nào để request đầu tiên có thể ngừng chờ mà lần tải chung vẫn tiếp tục?",
     "options": [
       "Task dùng chung có thời hạn riêng. Mỗi request dùng token của mình để dừng chờ kết quả.",
       "Truyền token của request nhanh nhất cho cả ba.",
@@ -2298,7 +2298,7 @@ bank.push(...[
     "id": 160,
     "group": "Investigate",
     "title": "Phân biệt thiếu worker thread và CPU bão hòa",
-    "prompt": "Khi tăng tải, API chậm rõ rệt. CPU khoảng 35%, hàng đợi ThreadPool tăng và nhiều luồng đang bị chặn ở Task.Result.\n\nGiả thuyết nào phù hợp nhất với cả ba dấu hiệu?",
+    "prompt": "Khi tăng tải, API chậm rõ rệt. CPU khoảng 35%, ngày càng có nhiều việc phải chờ trong ThreadPool, và nhiều luồng đang đứng chờ tại Task.Result.\n\nGiả thuyết nào giải thích được cả ba dấu hiệu?",
     "options": [
       "CPU đã đầy và cần thêm core ngay.",
       "Nghi thiếu thread khả dụng do chờ đồng bộ. Đối chiếu stack chặn và xu hướng hàng đợi ThreadPool.",
@@ -2312,7 +2312,7 @@ bank.push(...[
     "id": 161,
     "group": "Investigate",
     "title": "Cùng một triệu request nhưng áp lực khác nhau",
-    "prompt": "Đợt A nhận 1.000.000 request đều trong 24 giờ. Đợt B nhận 1.000.000 request đều trong 10 phút. Cần dùng dữ kiện nào để so tải lên API?",
+    "prompt": "Đợt A nhận đều 1.000.000 request trong 24 giờ. Đợt B nhận đều 1.000.000 request trong 10 phút. Nên dùng đại lượng nào để so sánh lượng request đến API trong hai đợt?",
     "options": [
       "Chỉ số 1.000.000 vì hai đợt có cùng tổng.",
       "Chỉ thời gian của request nhanh nhất.",
@@ -2326,7 +2326,7 @@ bank.push(...[
     "id": 162,
     "group": "Investigate",
     "title": "Trung bình tốt nhưng một nhóm bị chậm",
-    "prompt": "Thời gian trung bình của API ổn định sau triển khai, nhưng khách ở một nhóm công ty báo mở trang rất chậm. Cần xem gì để nhận ra nhóm chậm?",
+    "prompt": "Thời gian phản hồi trung bình của API vẫn ổn định sau triển khai, nhưng người dùng thuộc một nhóm công ty báo trang tải rất chậm. Cần xem số liệu gì để phát hiện nhóm bị chậm?",
     "options": [
       "Chỉ tổng số request của cả tuần.",
       "Chỉ request phản hồi nhanh nhất của mỗi công ty.",
@@ -2340,7 +2340,7 @@ bank.push(...[
     "id": 163,
     "group": "Investigate",
     "title": "Tìm điểm nghẽn trong một phân vùng hàng đợi",
-    "prompt": "Hệ thống chia job theo công ty vào các phân vùng. Worker còn nhàn ở hầu hết phân vùng, nhưng một nhóm job chờ lâu. Nên xem gì để kiểm có phân vùng quá nóng không?",
+    "prompt": "Hệ thống đưa job vào các phân vùng theo công ty. Worker ở hầu hết phân vùng vẫn còn rảnh, nhưng một số job phải chờ lâu. Nên xem số liệu gì theo từng phân vùng để biết nơi nào đang dồn nhiều việc?",
     "options": [
       "Tốc độ nhận, xử lý và tuổi job cũ nhất của từng phân vùng, cùng tỷ trọng của các công ty.",
       "Chỉ tổng số job đã hoàn tất trong ngày.",
@@ -2353,8 +2353,8 @@ bank.push(...[
   {
     "id": 164,
     "group": "Investigate",
-    "title": "Kết nối DB hết suất dù truy vấn vẫn nhanh",
-    "prompt": "Mọi request lấy kết nối rồi gọi một dịch vụ HTTP chậm trước khi trả kết nối. Khi tải tăng, thời gian chờ lấy kết nối tăng nhưng SQL chạy nhanh. Nên đo gì để xác nhận?",
+    "title": "Chờ kết nối lâu dù truy vấn SQL vẫn nhanh",
+    "prompt": "Mỗi request lấy kết nối DB rồi giữ kết nối trong lúc chờ một dịch vụ HTTP chậm. Khi tải tăng, các request phải chờ lấy kết nối lâu hơn dù SQL vẫn chạy nhanh. Nên đo gì để xác nhận nguyên nhân?",
     "options": [
       "Số cột mỗi bảng.",
       "Thời gian giữ kết nối từ lúc lấy đến lúc trả, và phần thời gian chồng với lời gọi HTTP.",
@@ -2368,7 +2368,7 @@ bank.push(...[
     "id": 165,
     "group": "Investigate",
     "title": "Nhận diện số lần thử lại bị nhân qua nhiều tầng",
-    "prompt": "Gateway, API và thư viện HTTP đều có thể retry cùng một lời gọi. Khi dịch vụ đích có lỗi, số lần gọi đến đó tăng mạnh dù request người dùng không tăng. Chọn hai dữ liệu để kiểm tình huống này.",
+    "prompt": "Gateway, API và thư viện HTTP đều có thể thử gửi lại yêu cầu tới cùng một dịch vụ. Khi dịch vụ đích gặp lỗi, số request đến đó tăng mạnh dù số request người dùng gửi không tăng. Chọn hai loại dữ liệu giúp kiểm tra nguyên nhân.",
     "options": [
       "Số lần thử theo từng tầng gắn cùng mã request gốc.",
       "Kích thước nội dung trang chủ.",
@@ -2382,7 +2382,7 @@ bank.push(...[
     "id": 166,
     "group": "Investigate",
     "title": "GC tăng sau khi trả danh sách rất lớn",
-    "prompt": "Bộ nhớ của tiến trình tăng rồi giảm trở lại sau khi GC. Trang danh sách vẫn chậm và CPU tăng khi trả payload lớn. Thu thập gì để kiểm áp lực cấp phát ngắn hạn?",
+    "prompt": "Bộ nhớ của tiến trình tăng rồi giảm trở lại sau khi GC chạy. Trang danh sách vẫn chậm và CPU tăng khi phản hồi chứa nhiều dữ liệu. Nên thu thập số liệu gì để biết ứng dụng có đang cấp phát nhiều đối tượng tồn tại trong thời gian ngắn không?",
     "options": [
       "Chỉ lấy heap sau khi mọi request kết thúc.",
       "Đếm số kết nối Redis đang mở.",
@@ -2396,7 +2396,7 @@ bank.push(...[
     "id": 167,
     "group": "Investigate",
     "title": "Xác định vì sao tăng instance không tăng thông lượng",
-    "prompt": "Tăng API từ 4 lên 8 instance. Thông lượng không tăng, thời gian chờ SQL tăng, DB dùng CPU gần tối đa. Kiểm gì trước khi tăng thêm máy API?",
+    "prompt": "Sau khi tăng số instance API từ 4 lên 8, hệ thống vẫn xử lý được cùng số request mỗi giây. Thời gian chờ SQL tăng và CPU của DB gần mức tối đa. Nên kiểm tra gì trước khi tăng thêm instance API?",
     "options": [
       "Đo thông lượng, CPU và thời gian chờ ở DB tại từng mức tải, rồi đối chiếu số truy vấn trên mỗi request.",
       "Chỉ đo CPU trung bình của API.",
@@ -2410,7 +2410,7 @@ bank.push(...[
     "id": 168,
     "group": "Investigate",
     "title": "Kiểm lưu lượng mà công cụ thử tải thực sự gửi",
-    "prompt": "Công cụ benchmark đặt mục tiêu 5.000 request mỗi giây, nhưng máy phát tải đã dùng hết CPU. Server ghi nhận ít request hơn. Cần kiểm gì trước khi kết luận sức chịu tải của server?",
+    "prompt": "Công cụ kiểm thử được đặt mục tiêu gửi 5.000 request mỗi giây, nhưng máy chạy công cụ đã dùng hết CPU. Server ghi nhận ít request hơn mục tiêu. Cần kiểm tra gì trước khi kết luận về sức chịu tải của server?",
     "options": [
       "Tăng số request mục tiêu trên cùng máy cho đến khi server lỗi.",
       "So tốc độ gửi thực tế, tài nguyên máy phát tải và tốc độ nhận phía server.",
@@ -2424,7 +2424,7 @@ bank.push(...[
     "id": 169,
     "group": "Design",
     "title": "Ước lượng số request đang xử lý",
-    "prompt": "Trong trạng thái ổn định, API xử lý trung bình 2.000 yêu cầu mỗi giây. Mỗi yêu cầu ở trong hệ thống trung bình 100 ms, tính từ lúc vào đến lúc hoàn tất.\n\nTrung bình có khoảng bao nhiêu yêu cầu cùng ở trong hệ thống, kể cả yêu cầu đang chờ?",
+    "prompt": "Trong trạng thái ổn định, API xử lý trung bình 2.000 request mỗi giây. Từ lúc vào hệ thống đến lúc hoàn tất, mỗi request mất trung bình 100 ms.\n\nTại một thời điểm bất kỳ, trung bình có bao nhiêu request đang chờ hoặc đang được xử lý?",
     "options": [
       "20.",
       "2.000.",
@@ -2451,8 +2451,8 @@ bank.push(...[
   {
     "id": 171,
     "group": "Design",
-    "title": "Xử lý ảnh nặng khác với chờ I/O",
-    "prompt": "Request có bước đọc tệp qua mạng và bước nén ảnh dùng CPU. Nhiều request cùng đến làm CPU đầy. Thiết kế nào bảo vệ API mà vẫn cho việc nén chạy?",
+    "title": "Giới hạn tải khi nén ảnh trong API",
+    "prompt": "Một request đọc tệp qua mạng rồi nén ảnh. Khi nhiều request đến cùng lúc, việc nén khiến CPU chạy hết công suất. Nên tổ chức hai bước thế nào để API vẫn phản hồi và việc nén vẫn thực hiện được?",
     "options": [
       "Dùng I/O async cho bước đọc. Đưa nén sang số worker giới hạn hoặc tách tài nguyên nếu cần.",
       "Bọc toàn bộ nén ảnh bằng Task.Run cho mọi request và để chạy không giới hạn.",
@@ -2466,7 +2466,7 @@ bank.push(...[
     "id": 172,
     "group": "Design",
     "title": "Tính giới hạn chung của dịch vụ phụ thuộc",
-    "prompt": "Một dịch vụ phụ chỉ chịu được 80 lời gọi đang chạy trên toàn hệ thống. Có thể có tới 8 instance API giống nhau. Nếu dùng giới hạn tĩnh theo instance và chia đều, nên đặt tối đa bao nhiêu mỗi instance?",
+    "prompt": "Dịch vụ phụ xử lý được tối đa 80 request cùng lúc từ toàn hệ thống. Có thể chạy đồng thời tối đa 8 instance API giống nhau. Nếu mỗi instance có cùng một giới hạn cố định, nên đặt tối đa bao nhiêu request cùng lúc cho mỗi instance?",
     "options": [
       "80.",
       "10.",
@@ -2480,7 +2480,7 @@ bank.push(...[
     "id": 173,
     "group": "Design",
     "title": "Giảm tải khi nhiều bản cache hết hạn cùng lúc",
-    "prompt": "Một đợt làm nóng ghi hàng nghìn khóa với cùng TTL. Đúng lúc hết hạn, nhiều request cùng gọi DB để điền lại những khóa khác nhau. Bổ sung gì để phân tán đợt hết hạn mà vẫn có tuổi tối đa?",
+    "prompt": "Ứng dụng nạp trước hàng nghìn mục vào cache và đặt cùng thời hạn cho chúng. Khi các mục hết hạn cùng lúc, nhiều request phải truy vấn DB để nạp lại các mục khác nhau. Làm sao để chúng hết hạn rải ra theo thời gian mà vẫn có thời hạn lưu tối đa?",
     "options": [
       "Xóa tất cả khóa mỗi phút để dễ theo dõi.",
       "Đặt cùng một TTL lớn hơn cho cả lô.",
@@ -2494,7 +2494,7 @@ bank.push(...[
     "id": 174,
     "group": "Design",
     "title": "Không để báo cáo lấy hết tài nguyên checkout",
-    "prompt": "Web chạy cả báo cáo nặng lẫn checkout. Khi báo cáo đông, checkout bị thiếu kết nối DB. Cách bảo vệ checkout phù hợp nhất với mục tiêu này?",
+    "prompt": "Ứng dụng vừa chạy báo cáo nặng vừa xử lý đặt hàng. Khi nhiều báo cáo chạy cùng lúc, các request đặt hàng không lấy được kết nối DB. Cách nào bảo vệ việc đặt hàng trong tình huống này?",
     "options": [
       "Dùng chung pool mà tăng timeout checkout.",
       "Cho báo cáo ưu tiên vì mỗi lượt chạy lâu hơn.",
@@ -2508,7 +2508,7 @@ bank.push(...[
     "id": 175,
     "group": "Design",
     "title": "Giữ thứ tự theo đơn mà vẫn chạy song song",
-    "prompt": "Event đến hàng đợi theo đúng thứ tự cho mỗi đơn. Event của cùng đơn phải được xử lý tuần tự, còn hai đơn khác nhau có thể chạy đồng thời. Cơ chế hàng đợi nào tận dụng được điều đó?",
+    "prompt": "Các sự kiện của mỗi đơn đến hàng đợi theo đúng thứ tự. Sự kiện của cùng một đơn phải được xử lý lần lượt, còn sự kiện của hai đơn khác nhau có thể được xử lý đồng thời. Nên tổ chức hàng đợi thế nào?",
     "options": [
       "Phân vùng theo OrderId, xử lý tuần tự trong phân vùng và cho các phân vùng chạy song song.",
       "Dùng một worker xử lý tuần tự toàn bộ hệ thống.",
@@ -2536,7 +2536,7 @@ bank.push(...[
     "id": 177,
     "group": "API",
     "title": "Trả lỗi theo nguyên nhân từ chối request",
-    "prompt": "Hai request bị từ chối. Khách A vượt giới hạn riêng của tài khoản. Khách B nằm trong hạn mức nhưng hệ thống tạm thời không còn khả năng xử lý vì hàng đợi chung đầy. Cặp status nào phân biệt đúng nhất?",
+    "prompt": "Khách A gửi vượt giới hạn request của tài khoản. Khách B vẫn trong giới hạn của mình, nhưng hệ thống tạm thời không nhận thêm việc vì hàng đợi chung đã đầy. Cặp mã HTTP nào diễn đạt đúng hai trường hợp?",
     "options": [
       "A: 503, B: 429.",
       "A: 500, B: 400.",
@@ -2549,8 +2549,8 @@ bank.push(...[
   {
     "id": 178,
     "group": "API",
-    "title": "Giảm lượt thăm dò trạng thái của job lớn",
-    "prompt": "100.000 client đang chờ job. Mỗi client hỏi trạng thái mỗi giây và hầu hết phản hồi vẫn là Pending. Cần giảm lưu lượng mà vẫn cho client theo dõi. Nên hướng dẫn thế nào?",
+    "title": "Giảm số lần hỏi trạng thái job",
+    "prompt": "Có 100.000 client đang chờ job hoàn tất. Mỗi client gọi API kiểm tra trạng thái mỗi giây, dù hầu hết phản hồi vẫn là Pending. Nên hướng dẫn client kiểm tra lại thế nào để giảm số request mà họ vẫn theo dõi được job?",
     "options": [
       "Mọi client chuyển sang hỏi mỗi 100 ms.",
       "Mọi client cùng hỏi vào đúng đầu mỗi phút.",
@@ -2564,7 +2564,7 @@ bank.push(...[
     "id": 179,
     "group": "API",
     "title": "Trả kết quả khi dữ liệu phụ bị quá thời hạn",
-    "prompt": "Trang sản phẩm cần tên và giá. Hợp đồng API quy định suggestions luôn là mảng và cho phép mảng rỗng khi phần gợi ý không khả dụng.\n\nNếu truy vấn gợi ý hết thời hạn nhưng thông tin sản phẩm đã có, API nên trả gì?",
+    "prompt": "Trang sản phẩm cần tên và giá. Hợp đồng API quy định suggestions luôn là mảng và có thể để rỗng khi phần gợi ý không khả dụng.\n\nNếu đã có thông tin sản phẩm nhưng phần gợi ý chưa trả kết quả khi hết thời gian chờ, API nên trả gì?",
     "options": [
       "Trả sản phẩm với suggestions là mảng rỗng, đồng thời đo lỗi của phần gợi ý.",
       "Trả 500 và bỏ dữ liệu chính.",
@@ -2578,7 +2578,7 @@ bank.push(...[
     "id": 180,
     "group": "API",
     "title": "Giữ ổn định mức tải khi cho truy vấn hàng loạt",
-    "prompt": "Client muốn đọc nhiều ID bằng một API batch. Server chỉ cho phép tối đa 100 ID duy nhất trong một lượt vì giới hạn xử lý. Nếu request có 130 ID khác nhau, phản hồi nào dễ dùng và kiểm soát được tải?",
+    "prompt": "API cho phép đọc tối đa 100 ID khác nhau trong mỗi request để giới hạn khối lượng xử lý. Client gửi 130 ID khác nhau. Phản hồi nào giúp client biết cách gửi lại mà vẫn giữ được giới hạn này?",
     "options": [
       "Âm thầm trả 100 kết quả rồi báo đã xử lý cả 130.",
       "Báo lỗi đầu vào và giới hạn 100 rõ ràng để client chia lô.",
@@ -2592,7 +2592,7 @@ bank.push(...[
     "id": 181,
     "group": "API",
     "title": "Truyền thời hạn còn lại từ gateway tới dịch vụ sau",
-    "prompt": "Gateway cho toàn bộ request tối đa 800 ms. API đã dùng 600 ms trước khi gọi dịch vụ phụ. Kết quả của dịch vụ phụ không còn hữu ích nếu đến sau lúc gateway hết hạn. Cách đặt giới hạn nào giảm công việc thừa?",
+    "prompt": "Gateway sẽ ngừng chờ sau 800 ms kể từ khi nhận request. API đã dùng 600 ms trước khi gọi dịch vụ phụ. Nếu kết quả về sau thời hạn của gateway thì không còn hữu ích. API nên đặt thời gian chờ dịch vụ phụ thế nào?",
     "options": [
       "Cho dịch vụ phụ thêm 800 ms vì đó là một lời gọi mới.",
       "Chờ dịch vụ phụ vô hạn và để gateway tự ngắt kết nối.",
@@ -2606,7 +2606,7 @@ bank.push(...[
     "id": 182,
     "group": "API",
     "title": "Ngăn phản hồi cũ ghi đè tìm kiếm mới",
-    "prompt": "Người dùng gõ abc sau ab. Request abc xong trước, rồi ab xong và ghi đè màn hình. Cách nào đảm bảo giao diện chỉ hiện kết quả mới nhất khi hủy request cũ không kịp?",
+    "prompt": "Người dùng gõ ab rồi gõ thêm c để thành abc. Kết quả của abc về trước và đã hiển thị, nhưng kết quả của ab về muộn và ghi đè lên màn hình. Khi không kịp hủy request cũ, làm sao để giao diện chỉ hiển thị kết quả mới nhất?",
     "options": [
       "Hiển thị kết quả theo thứ tự server trả về.",
       "Chỉ đổi thứ tự sắp xếp kết quả.",
@@ -2620,7 +2620,7 @@ bank.push(...[
     "id": 183,
     "group": "API",
     "title": "Trả một tệp lớn mà không gom toàn bộ RAM",
-    "prompt": "API tạo tệp CSV khoảng 500 MB. Client hỗ trợ tải theo luồng và không cần Content-Length trước. Cách nào giữ bộ nhớ theo kích thước bộ đệm?",
+    "prompt": "API tạo một tệp CSV khoảng 500 MB. Client có thể tải theo luồng và không cần biết Content-Length trước. Nên tạo và gửi tệp thế nào để lượng bộ nhớ sử dụng chỉ phụ thuộc vào kích thước bộ đệm?",
     "options": [
       "Ghi từng lô dữ liệu vào response stream và tôn trọng nhịp ghi khi client đọc chậm.",
       "Dựng một string chứa đủ 500 MB rồi gửi.",
@@ -2634,7 +2634,7 @@ bank.push(...[
     "id": 184,
     "group": "API",
     "title": "Cô lập client gửi quá nhiều request song song",
-    "prompt": "Hai khách hàng có hợp đồng dùng chung API. Khách A gửi nhiều request xử lý lâu làm khách B phải chờ. Mục tiêu là giới hạn số request đang chạy của từng khách, kể cả khi tốc độ request mỗi giây thấp. Cách nào trực tiếp nhất?",
+    "prompt": "Hai khách hàng dùng chung API. Khách A có nhiều request chạy lâu cùng lúc, khiến request của khách B phải chờ. Cần giới hạn số request đang chạy của từng khách, kể cả khi số request gửi mỗi giây thấp. Cách nào trực tiếp nhất?",
     "options": [
       "Chỉ giới hạn kích thước HTTP body.",
       "Dùng giới hạn đồng thời theo khách hàng, bên cạnh giới hạn tổng của hệ thống.",
@@ -2648,7 +2648,7 @@ bank.push(...[
     "id": 185,
     "group": "SQL/EF Core",
     "title": "Tính số truy vấn khi một endpoint gọi nhiều lần",
-    "prompt": "Ở giờ cao điểm, API nhận 1.500 yêu cầu mỗi giây. Mỗi yêu cầu cần chạy 6 câu SQL. Khi thử với các câu lệnh tương đương, DB duy trì được khoảng 5.000 câu mỗi giây trong ngưỡng độ trễ mục tiêu.\n\nNếu giữ nguyên đường truy vấn, lượng SQL mà API yêu cầu có nằm trong khả năng đã đo không?",
+    "prompt": "Vào giờ cao điểm, API nhận 1.500 request mỗi giây. Mỗi request cần chạy 6 câu SQL. Khi thử với các câu lệnh tương đương, DB duy trì được khoảng 5.000 câu mỗi giây trong ngưỡng độ trễ mục tiêu.\n\nNếu mỗi request vẫn chạy 6 câu SQL, lượng truy vấn cần xử lý có nằm trong mức DB đã đạt được khi kiểm thử không?",
     "options": [
       "Cần khoảng 250 câu mỗi giây, thấp hơn mốc đã đo.",
       "Cần khoảng 1.500 câu mỗi giây, thấp hơn mốc đã đo.",
@@ -2662,7 +2662,7 @@ bank.push(...[
     "id": 186,
     "group": "SQL/EF Core",
     "title": "Chọn số kết nối tối đa theo giới hạn DB",
-    "prompt": "DB dành tối đa 120 kết nối cho API. Có thể chạy cùng lúc 6 instance, mỗi instance dùng đúng một pool và có cùng mức trần.\n\nMức trần lớn nhất cho mỗi pool là bao nhiêu để tổng không vượt 120?",
+    "prompt": "DB dành tối đa 120 kết nối cho API. Có thể chạy cùng lúc 6 instance, mỗi instance dùng đúng một pool và đặt cùng giới hạn.\n\nMỗi pool được phép mở tối đa bao nhiêu kết nối để tổng không vượt 120?",
     "options": [
       "120 trên mỗi instance.",
       "60 trên mỗi instance.",
@@ -2675,8 +2675,8 @@ bank.push(...[
   {
     "id": 187,
     "group": "SQL/EF Core",
-    "title": "Đưa kết nối về pool sớm trước thao tác chậm",
-    "prompt": "API đọc một dòng từ DB rồi đợi dịch vụ vận chuyển 800 ms. Lời gọi HTTP không cần DB và không có giao dịch bao trùm hai bước. Cách nào giảm thời gian chiếm kết nối?",
+    "title": "Giảm thời gian giữ kết nối DB",
+    "prompt": "API đọc một dòng từ DB rồi chờ dịch vụ vận chuyển 800 ms. Request HTTP đến dịch vụ đó không cần DB, và không có transaction nào bao trùm cả hai bước. Cách nào giúp API giữ kết nối DB trong thời gian ngắn hơn?",
     "options": [
       "Đọc xong dữ liệu cần thiết, giải phóng reader và kết nối trước khi gọi HTTP.",
       "Giữ reader mở để tiện dùng lại sau HTTP.",
@@ -2690,7 +2690,7 @@ bank.push(...[
     "id": 188,
     "group": "SQL/EF Core",
     "title": "Giảm chi phí đọc sâu ở các trang lớn",
-    "prompt": "Trang đơn hàng sắp theo ID tăng dần. Người dùng chỉ cần đi tiếp từ hàng cuối đã xem, không cần nhảy tới số trang bất kỳ. OFFSET phải bỏ qua hàng triệu dòng ở các trang sâu. Cách đọc tiếp nào phù hợp?",
+    "prompt": "Trang đơn hàng sắp theo ID tăng dần. Người dùng chỉ cần xem trang tiếp theo sau đơn cuối đã hiển thị. Ở các trang sâu, OFFSET buộc DB bỏ qua hàng triệu dòng. Nên truy vấn trang tiếp theo thế nào?",
     "options": [
       "Tải toàn bộ vào RAM rồi lấy trang.",
       "Dùng điều kiện Id > ID cuối, ORDER BY Id và giới hạn số dòng, với index hỗ trợ.",
@@ -2704,7 +2704,7 @@ bank.push(...[
     "id": 189,
     "group": "SQL/EF Core",
     "title": "Báo cáo đọc bản sao trong khi xác nhận đơn cần số mới",
-    "prompt": "Sau khi đặt hàng, khách cần thấy chính đơn vừa tạo ngay. Báo cáo tổng hợp có thể trễ vài giây. Hệ thống có DB chính và bản sao đọc bất đồng bộ. Phân luồng nào phù hợp?",
+    "prompt": "Sau khi đặt hàng, khách cần thấy ngay đơn vừa tạo, còn báo cáo tổng hợp có thể chậm vài giây. Hệ thống có DB chính và bản sao đọc cập nhật bất đồng bộ. Mỗi loại truy vấn nên đọc từ đâu?",
     "options": [
       "Mọi truy vấn đi vào bản sao ngay khi ghi thành công.",
       "Dùng bản sao cho xác nhận đơn và DB chính cho báo cáo.",
@@ -2717,8 +2717,8 @@ bank.push(...[
   {
     "id": 190,
     "group": "SQL/EF Core",
-    "title": "Giữ SQL nhanh khi tìm chuỗi ở giữa tên",
-    "prompt": "Autocomplete cần khớp từ khóa ở bất kỳ vị trí nào trong tên. SQL đang dùng LIKE với phần trăm ở cả hai đầu. Một index B-tree thường trên Title chưa làm phép tìm biến thành index seek theo tiền tố. Nên thử hướng nào nếu khớp chuỗi con là bắt buộc?",
+    "title": "Tìm từ khóa ở giữa tên sản phẩm",
+    "prompt": "Ô tìm kiếm cần khớp từ khóa ở bất kỳ vị trí nào trong tên. Truy vấn hiện dùng LIKE với dấu phần trăm ở cả hai đầu. Với kiểu tìm này, index B-tree thông thường trên Title không giúp SQL tìm theo tiền tố. Nên thử hướng nào nếu vẫn phải hỗ trợ tìm từ khóa nằm ở giữa tên?",
     "options": [
       "Đổi thành khớp tiền tố nhưng giữ nguyên mô tả tính năng.",
       "Thêm một index B-tree giống hệt rồi kỳ vọng seek được mọi chuỗi con.",
@@ -2732,7 +2732,7 @@ bank.push(...[
     "id": 191,
     "group": "SQL/EF Core",
     "title": "Tránh giữ transaction mở trong lúc chờ HTTP",
-    "prompt": "Checkout đọc và ghi trong transaction SQL, đồng thời gọi dịch vụ HTTP chỉ để lấy thông tin tham khảo. Lời gọi HTTP không cần khóa DB. Cách nào giảm thời gian giữ khóa mà vẫn bảo vệ dữ liệu ghi?",
+    "prompt": "Trong lúc transaction SQL đang mở, quy trình đặt hàng vừa đọc và ghi dữ liệu, vừa gọi một dịch vụ HTTP để lấy thông tin tham khảo. Bước gọi HTTP không cần giữ khóa DB. Nên tổ chức các bước thế nào để giữ khóa trong thời gian ngắn hơn mà vẫn bảo vệ dữ liệu ghi?",
     "options": [
       "Nếu dữ liệu tham khảo cho phép, gọi HTTP trước rồi mở transaction ngắn và kiểm lại điều kiện ghi cần thiết.",
       "Mở transaction sớm hơn để có sẵn kết nối lúc gọi HTTP.",
@@ -2746,7 +2746,7 @@ bank.push(...[
     "id": 192,
     "group": "SQL/EF Core",
     "title": "Giảm truy vấn tổng đếm ở màn hình cuộn vô hạn",
-    "prompt": "Giao diện chỉ cần biết còn mục để tải hay không. Đếm chính xác toàn bộ tập lọc tốn hơn nhiều so với lấy 20 dòng. Giải pháp nào tránh câu COUNT mà vẫn tính được hasMore?",
+    "prompt": "Giao diện chỉ cần biết sau trang hiện tại còn mục nào để tải không. Đếm tất cả các mục khớp bộ lọc tốn nhiều công hơn lấy 20 dòng. Làm sao trả được hasMore mà không cần chạy COUNT?",
     "options": [
       "Lấy đúng 20 dòng rồi luôn trả hasMore nếu có đủ 20, kể cả khi hết dữ liệu.",
       "Lấy tối đa 21 dòng theo điều kiện và thứ tự hiện tại, trả 20 dòng đầu và đặt hasMore dựa vào dòng thứ 21.",
@@ -2759,8 +2759,8 @@ bank.push(...[
   {
     "id": 193,
     "group": "Testing",
-    "title": "Tái hiện mất cập nhật bằng lịch chạy có kiểm soát",
-    "prompt": "Bộ đếm bắt đầu bằng 40. Mỗi luồng đọc biến, cộng 1 rồi ghi lại. Cần tái hiện có kiểm soát trường hợp sau hai lượt tăng mà bộ đếm vẫn chỉ bằng 41.\n\nNên điều phối hai luồng thế nào trong bài kiểm thử?",
+    "title": "Tái hiện lỗi hai lần tăng nhưng chỉ ghi nhận một lần",
+    "prompt": "Bộ đếm bắt đầu bằng 40. Mỗi luồng đọc biến, cộng 1 rồi ghi lại. Bài test cần tái hiện một cách chủ động tình huống chạy hai lần tăng nhưng giá trị cuối vẫn là 41.\n\nNên điều phối việc đọc và ghi của hai luồng thế nào?",
     "options": [
       "Chạy lặp nhiều lần rồi hy vọng sẽ gặp lỗi.",
       "Chỉ tăng số thread và dựa vào Sleep.",
@@ -2773,8 +2773,8 @@ bank.push(...[
   {
     "id": 194,
     "group": "Testing",
-    "title": "Kiểm giải phóng suất khi công việc ném lỗi",
-    "prompt": "Một bộ hạn chế chỉ có một suất. Job đầu lấy suất rồi ném lỗi. Muốn phát hiện trường hợp quên trả suất, kiểm thế nào?",
+    "title": "Kiểm tra job tiếp theo vẫn chạy sau khi job đầu lỗi",
+    "prompt": "Bộ giới hạn chỉ cho một job chạy tại một thời điểm. Job đầu được phép chạy nhưng sau đó ném lỗi. Bài test nào phát hiện được việc job đầu không giải phóng chỗ cho job tiếp theo?",
     "options": [
       "Chỉ kiểm job đầu ném đúng loại lỗi.",
       "Tăng số suất lên hai trước khi chạy test.",
@@ -2787,8 +2787,8 @@ bank.push(...[
   {
     "id": 195,
     "group": "Testing",
-    "title": "Kiểm không nhận nhầm việc khi hàng đợi đầy",
-    "prompt": "Hàng đợi chứa tối đa hai job. Muốn chắc API chỉ cấp mã cho job đã được nhận, cần chuẩn bị ca kiểm nào?",
+    "title": "Kiểm tra API chỉ cấp mã cho job đã vào hàng đợi",
+    "prompt": "Hàng đợi chứa tối đa hai job. API chỉ được trả mã theo dõi cho job đã vào hàng đợi. Cần chuẩn bị bài test nào để kiểm tra quy tắc này?",
     "options": [
       "Chặn consumer, nạp đủ hai job, gửi job thứ ba và kiểm bị từ chối, đồng thời hai job đầu vẫn còn.",
       "Chạy consumer tối đa tốc độ rồi gửi một job.",
@@ -2802,7 +2802,7 @@ bank.push(...[
     "id": 196,
     "group": "Testing",
     "title": "Mô phỏng một triệu request trong cửa sổ cao điểm",
-    "prompt": "Cần phát một triệu yêu cầu trong 10 phút. Kịch bản có 30 giây tăng lên gấp đôi mức gửi nền.\n\nNgoài tốc độ gửi thực tế, cần thu chỉ số nào để đánh giá quá tải ở API và DB trong đợt tăng và sau khi nó kết thúc?",
+    "prompt": "Bài kiểm thử cần gửi một triệu request trong 10 phút. Kịch bản có 30 giây mà tốc độ gửi tăng gấp đôi so với mức thông thường của bài kiểm thử.\n\nNgoài tốc độ gửi thực tế, cần đo gì ở API và DB trong đợt tăng tải và sau khi đợt đó kết thúc?",
     "options": [
       "Chỉ số request thực hiện được ở một thời điểm cuối.",
       "Độ trễ p95 hoặc p99, lỗi và từ chối, số đang xử lý hoặc backlog, cùng chỉ số bão hòa DB.",
@@ -2815,8 +2815,8 @@ bank.push(...[
   {
     "id": 197,
     "group": "Testing",
-    "title": "Kiểm một người hủy không làm mất kết quả của người khác",
-    "prompt": "A và B chờ chung một lượt tải danh mục. Cần chứng minh hủy A không hủy B và không chạy lại lần tải. Ca nào phù hợp?",
+    "title": "Một request ngừng chờ, request còn lại vẫn nhận kết quả",
+    "prompt": "Hai request A và B đang chờ chung một lần tải danh mục. Bài test nào chứng minh rằng khi hủy A, B vẫn nhận được kết quả và ứng dụng vẫn chỉ tải danh mục một lần?",
     "options": [
       "Hủy A trước khi B bắt đầu rồi kiểm A báo hủy.",
       "Cho hai lượt tải riêng rồi hủy một.",
@@ -2843,8 +2843,8 @@ bank.push(...[
   {
     "id": 199,
     "group": "Testing",
-    "title": "Kiểm hệ thống tự hồi phục sau một đợt quá tải",
-    "prompt": "Một đợt tăng tải làm queue chạm trần và một số request bị từ chối. Sau khi lưu lượng về dưới công suất, cần chứng minh hệ thống trở lại bình thường. Kiểm điều gì?",
+    "title": "Kiểm tra hệ thống sau một đợt quá tải",
+    "prompt": "Trong đợt tăng tải, hàng đợi đầy và API từ chối một số request. Sau khi số request đến mỗi giây giảm xuống dưới mức hệ thống xử lý được, cần theo dõi gì để biết hệ thống đã phục hồi?",
     "options": [
       "Đo thời gian để backlog về mức ổn định và độ trễ, tỷ lệ lỗi trở lại ngưỡng trong khi vẫn có lưu lượng bình thường.",
       "Dừng mọi request rồi chỉ kiểm tiến trình chưa tắt.",
@@ -2858,7 +2858,7 @@ bank.push(...[
     "id": 200,
     "group": "Testing",
     "title": "Kiểm giới hạn đồng thời ở dịch vụ đích",
-    "prompt": "Có 12 công việc sẵn sàng chạy. Bộ giới hạn phải cho tối đa 3 lời gọi HTTP đồng thời và vẫn cho cả 12 công việc hoàn tất.\n\nCa kiểm nào đo trực tiếp được mức đồng thời khi có việc đang chờ?",
+    "prompt": "Có 12 công việc sẵn sàng gửi request HTTP. Bộ giới hạn phải cho tối đa 3 request chạy cùng lúc và vẫn để cả 12 công việc hoàn tất.\n\nBài test nào đo trực tiếp được số request HTTP chạy cùng lúc khi vẫn còn việc đang chờ?",
     "options": [
       "Chỉ kiểm tổng cộng có 12 lời gọi.",
       "Dùng fake HTTP giữ các lời gọi bằng tín hiệu, ghi đỉnh số lời gọi đang chạy, rồi xác nhận đỉnh không quá 3 và cả 12 hoàn tất.",
